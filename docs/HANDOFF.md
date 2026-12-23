@@ -1,4 +1,4 @@
-# HANDOFF — Ne budi tatu (stanje na dan 23.12.2026 17:55)
+# HANDOFF — Ne budi tatu (stanje na dan 2026-12-24 00:49)
 
 <!-- STALNO: POCETAK. Ova stavka se ne mijenja i prenosi se u svaki handoff. -->
 # PRAVILA RADA — P1-P19 + dogovori
@@ -131,53 +131,16 @@ Korake ne zovemo šiframa (A11c, F03...). Svaki korak u odgovoru ima kratak nazi
 <!-- STALNO: KRAJ -->
 
 ## Vazi za ovaj projekat
-- Folder i repo guard: /root/nebudi_tatu (umjesto /root/skriptorij iz sablona)
+- Folder i repo guard: /root/nebudi_tatu
 - GitHub: https://github.com/AlfaGongGong/ne-budi-tatu (javan namjerno)
-- Handoff: /storage/emulated/0/Download/CLAUDE_HANDOFF_PACKAGE/04_HANDOFF.md
 
-## Zadatak
-- [ ] L2 Prijava i sobe: igrači ulaze imenom i kodom sobe
-
-## Plan
-- [x] L1 Temelj projekta: folderi, git, GitHub, biblioteke
-- [ ] L2 Prijava i sobe: igrači ulaze imenom i kodom sobe
-- [ ] L3 Pravila igre: server vodi kocku i poteze
-- [ ] L4 Jednostavna ploča: prva partija preko Wi-Fi-ja
-- [ ] L5 3D sobe i animacije
-- [ ] L6 Igra preko interneta i povratak nakon prekida
-- [ ] L7 Testiranje i dorada
+## Dogovor o grafici
+- Soba po soba, crtani stil, ekskluzivno za kcerku (11 g.); ne stedjeti na velicini ni vremenu
+- Tatina soba je centralna; igraci prolaze kroz nju i oko kreveta prema cilju
+- Polja s oznakama, napeta muzika, hrkanje i budjenje; sobe vece od ekrana (pomjeranje, zum)
 
 ## Uradjeno
-- f45a624 — Pracenje rada i naredba nbt
-- 003f8ac — Temelj projekta Ne budi tatu
-
-## Gdje sam stao
-Temelj provjeren: sintaksa i testovi prolaze.
+- 8b786d8 — Tatina soba: web/js/rooms/tata.js i polja.js, scene.js, audio.js, main.js (dugmad Korak i Budilnik su proba)
 
 ## Sljedeci korak
-Prva otvorena stavka iz plana (Zadatak iznad).
-
-## Fajlovi
-- .gitignore
-- STATE.md
-- data/.gitkeep
-- docs/PLAN.md
-- docs/PRAVILA.md
-- requirements.txt
-- server/__init__.py
-- server/app.py
-- server/auth.py
-- server/game/__init__.py
-- server/game/rules.py
-- server/rooms.py
-- tests/test_smoke.py
-- tools/nbt.sh
-- tools/out.sh
-- tools/prati.sh
-- web/css/style.css
-- web/index.html
-- web/js/main.js
-- web/js/net.js
-- web/js/rooms/.gitkeep
-- web/js/scene.js
-- web/vendor/three.min.js
+Primjedbe na tatinu sobu, zatim prva susjedna soba. Pravila igre kasnije idu na server.
