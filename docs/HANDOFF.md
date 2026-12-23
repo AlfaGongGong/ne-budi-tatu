@@ -1,4 +1,4 @@
-# HANDOFF — Ne budi tatu (stanje na dan 2026-12-24 00:49)
+# HANDOFF — Ne budi tatu (stanje na dan 2026-12-24 00:50)
 
 <!-- STALNO: POCETAK. Ova stavka se ne mijenja i prenosi se u svaki handoff. -->
 # PRAVILA RADA — P1-P19 + dogovori
@@ -140,7 +140,7 @@ Korake ne zovemo šiframa (A11c, F03...). Svaki korak u odgovoru ima kratak nazi
 - Polja s oznakama, napeta muzika, hrkanje i budjenje; sobe vece od ekrana (pomjeranje, zum)
 
 ## Uradjeno
-- 8b786d8 — Tatina soba: web/js/rooms/tata.js i polja.js, scene.js, audio.js, main.js (dugmad Korak i Budilnik su proba)
+- 820b89a — Tatina soba: web/js/rooms/tata.js i polja.js, scene.js, audio.js, main.js (dugmad Korak i Budilnik su proba)
 
 ## Sljedeci korak
 Primjedbe na tatinu sobu, zatim prva susjedna soba. Pravila igre kasnije idu na server.
