@@ -1,0 +1,64 @@
+/* Sav zvuk se pravi u pregledniku (WebAudio), bez fajlova. */
+(function (N) {
+  let ac, glavni, muz, sum, tikac, korak = 0, sljedece = 0;
+  const Z = N.zvuk = { napetost: 0, ukljucen: false };
+  const f = n => 440 * Math.pow(2, (n - 69) / 12);
+  function ton(t, hz, traj, vrsta, jac, cilj, kraj) {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = vrsta; o.frequency.setValueAtTime(hz, t);
+    if (kraj) o.frequency.exponentialRampToValueAtTime(kraj, t + traj);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(jac, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + traj);
+    o.connect(g); g.connect(cilj || glavni); o.start(t); o.stop(t + traj + 0.05);
+  }
+  function suskanje(t, traj, hz0, hz1, jac, q) {
+    const s = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain();
+    s.buffer = sum; s.loop = true; b.type = 'bandpass'; b.Q.value = q || 2;
+    b.frequency.setValueAtTime(hz0, t); b.frequency.linearRampToValueAtTime(hz1, t + traj);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(jac, t + traj * 0.6); g.gain.linearRampToValueAtTime(0.0001, t + traj);
+    s.connect(b); b.connect(g); g.connect(glavni); s.start(t); s.stop(t + traj + 0.05);
+  }
+  /* napeta, sunjajuca tema u a-molu: pizzicato bas, zvoncici i sat */
+  const BAS = [45, 0, 52, 0, 45, 0, 51, 52, 44, 0, 52, 0, 41, 0, 40, 0];
+  const MEL = [0, 0, 0, 0, 69, 72, 71, 68, 0, 0, 0, 0, 69, 76, 75, 0, 0, 0, 0, 0, 72, 71, 69, 68, 0, 0, 65, 0, 64, 0, 0, 0];
+  function zakazi() {
+    while (sljedece < ac.currentTime + 0.3) {
+      const t = sljedece, n = Z.napetost;
+      const b = BAS[korak % 16], m = MEL[korak % 32];
+      if (b) { ton(t, f(b), 0.22, 'triangle', 0.5, muz); ton(t, f(b + 12), 0.1, 'square', 0.04, muz); }
+      if (m) { ton(t, f(m), 0.5, 'sine', 0.14, muz); ton(t, f(m + 24), 0.18, 'sine', 0.025, muz); }
+      if (korak % 2 === 0) ton(t, korak % 4 ? 1500 : 2100, 0.03, 'square', 0.035 + n * 0.05, muz);
+      if (n > 0.4 && korak % 4 === 0) { ton(t, 70, 0.18, 'sine', n * 0.6, muz, 40); ton(t + 0.17, 62, 0.16, 'sine', n * 0.4, muz, 38); }
+      if (n > 0.65) ton(t, f(81 + (korak % 2)), 0.14, 'sawtooth', 0.018, muz);
+      sljedece += 0.27 - n * 0.09; korak++;
+    }
+  }
+  Z.pokreni = () => {
+    if (!ac) {
+      ac = new (window.AudioContext || window.webkitAudioContext)();
+      glavni = ac.createGain(); glavni.connect(ac.destination);
+      muz = ac.createGain(); muz.gain.value = 0.55; muz.connect(glavni);
+      sum = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
+      const d = sum.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    ac.resume(); glavni.gain.value = 1; sljedece = ac.currentTime + 0.1;
+    clearInterval(tikac); tikac = setInterval(zakazi, 80); Z.ukljucen = true;
+  };
+  Z.ugasi = () => { if (!ac) return; clearInterval(tikac); glavni.gain.value = 0; Z.ukljucen = false; };
+  /* udah (krkljanje) pa izdah (zvizduk) */
+  Z.hrkanje = () => {
+    if (!Z.ukljucen) return;
+    const t = ac.currentTime;
+    for (let i = 0; i < 22; i++) { suskanje(t + i * 0.065, 0.06, 180 + i * 9, 160 + i * 9, 0.5 * Math.sin((i + 1) / 23 * Math.PI), 3); ton(t + i * 0.065, 55 + i, 0.06, 'sawtooth', 0.09 * Math.sin((i + 1) / 23 * Math.PI)); }
+    suskanje(t + 1.9, 1.3, 1500, 700, 0.12, 9); ton(t + 1.95, 900, 1.1, 'sine', 0.03, null, 520);
+  };
+  Z.budilnik = () => { if (!Z.ukljucen) return; const t = ac.currentTime; ton(t, 190, 0.09, 'square', 0.2, null, 90); ton(t + 0.02, 1900, 0.2, 'sine', 0.2); ton(t + 0.02, 2450, 0.16, 'sine', 0.12); };
+  Z.korak = () => { if (!Z.ukljucen) return; const t = ac.currentTime; ton(t, 320 + Math.random() * 90, 0.09, 'sine', 0.25, null, 150); };
+  Z.budjenje = () => {
+    if (!Z.ukljucen) return;
+    const t = ac.currentTime;
+    muz.gain.setValueAtTime(0.0001, t); muz.gain.linearRampToValueAtTime(0.55, t + 5);
+    for (let i = 0; i < 28; i++) ton(t + i * 0.055, i % 2 ? 1750 : 2150, 0.07, 'square', 0.09);
+    ton(t + 0.3, 140, 0.5, 'sawtooth', 0.35, null, 330); ton(t + 0.8, 330, 1.3, 'sawtooth', 0.35, null, 95);
+    suskanje(t + 0.3, 1.8, 500, 900, 0.5, 1.2);
+  };
+})(window.NBT);
