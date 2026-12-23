@@ -119,3 +119,8 @@ Korake ne zovemo šiframa (A11c, F03...). Svaki korak u odgovoru ima kratak nazi
 
 ### Isporuka skripti (korisnik, 2026-12-23)
 - Skripta se lijepi u Termux (Ubuntu) i sama se izvodi i ispisuje; ako mora biti fajl, preuzima se u /storage/emulated/0/Download i poziv se ispisuje u skladu s tim.
+
+### Praćenje dugih skripti (korisnik, 2026-12-23, stalno)
+- Svaki korak koji može trajati duže ide kroz `korak "naziv" SEKUNDE naredba` iz tools/prati.sh: javlja da radi, upozorava kad nema ispisa i prekida po isteku.
+- Naredba `nbt` ulazi u projekt i uključuje venv nbt; `nbt status` pokazuje što se izvodi.
+- Pitanja i prijave (lozinke, kodovi) nikad se ne skrivaju unutar praćenog koraka.
