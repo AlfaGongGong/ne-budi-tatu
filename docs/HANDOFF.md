@@ -1,4 +1,4 @@
-# HANDOFF — Ne budi tatu (stanje na dan 2026-12-24 00:50)
+# HANDOFF — Ne budi tatu (stanje na dan 2026-12-24 02:24)
 
 <!-- STALNO: POCETAK. Ova stavka se ne mijenja i prenosi se u svaki handoff. -->
 # PRAVILA RADA — P1-P19 + dogovori
@@ -137,10 +137,11 @@ Korake ne zovemo šiframa (A11c, F03...). Svaki korak u odgovoru ima kratak nazi
 ## Dogovor o grafici
 - Soba po soba, crtani stil, ekskluzivno za kcerku (11 g.); ne stedjeti na velicini ni vremenu
 - Tatina soba je centralna; igraci prolaze kroz nju i oko kreveta prema cilju
+- 16 predmeta u 5 prostorija (tatina 4, ostale po 3); tatina u sredini, 2 gore i 2 dole, svaka veca od ekrana, ostala polja samo u boji; kartice i vrtuljak slijede
 - Polja s oznakama, napeta muzika, hrkanje i budjenje; sobe vece od ekrana (pomjeranje, zum)
 
 ## Uradjeno
-- 820b89a — Tatina soba: web/js/rooms/tata.js i polja.js, scene.js, audio.js, main.js (dugmad Korak i Budilnik su proba)
+- 8dc4b8c — Tatina soba i dnevni boravak (dolje desno: pas, tv, radio); raspored u polja.js, nova soba = novi fajl u web/js/rooms (dugmad Korak i Budilnik su proba)
 
 ## Sljedeci korak
-Primjedbe na tatinu sobu, zatim prva susjedna soba. Pravila igre kasnije idu na server.
+Djecija soba (dolje lijevo, start, x=-19 z=33), pa dvije gornje (kuhinja s frizider gore desno = cilj); zatim vrtuljak i 16 kartica. Pravila: karticu predmeta ako imas, siguran si; inace budilnik; budjenje = nazad na pocetak i uzmi karticu; zvijezda = polje ispred vodeceg; cilj frizider.
