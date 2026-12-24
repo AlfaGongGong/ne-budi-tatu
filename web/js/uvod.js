@@ -57,20 +57,20 @@
   };
 
   /* 1) posveta: slova padaju i odskacu */
-  const REDOVI = [['GRUNGER', 1.3], ['I MIZLI,', 1.3], ['MOJA', 0.85], ['INSPIRACIJA', 0.85], ['I SVJETLO', 1], ['U MRAKU.', 1]];
+  const REDOVI = [['GRUNGER', 1.3, -0.07], ['I', 1.3, 0.2], ['MIZLI', 1.3, 0.04], ['MOJE SVJETLO', 1], ['U MRAKU', 1], ['I INSPIRACIJA.', 0.9]];
   function posveta(t) {
     nebo(t, '#07061c', '#2a1c52');
     const svjetlo = glatko((t - 5.2) / 2);
     sjaj(W / 2, H * 0.64, W * (0.3 + svjetlo), 'rgba(255,214,120,' + 0.55 * svjetlo + ')');
     const nestaje = glatko((t - 9.4) / 0.8);
     let n = 0, y = H * 0.16;
-    REDOVI.forEach(([red, mj], r) => {
+    REDOVI.forEach(([red, mj, pomak], r) => {
       let s = 17 * U * mj; g.font = font(s);
       s *= Math.min(1, W * 0.88 / g.measureText(red).width); g.font = font(s);
-      let x = W / 2 - g.measureText(red).width / 2;
-      y += s * 0.62 + (r === 2 || r === 4 ? s * 0.6 : 0);
+      let x = W * (0.5 + (pomak || 0)) - g.measureText(red).width / 2;
+      y += s * 0.62 + (r === 3 ? s * 0.9 : 0);
       [...red].forEach(z => {
-        const sir = g.measureText(z).width, p = (t - 0.4 - n * 0.105) / 0.9, boja = r < 2 ? BOJE[n % 6] : r < 4 ? '#4db3ff' : '#ffd23f';
+        const sir = g.measureText(z).width, p = (t - 0.4 - n * 0.105) / 0.9, boja = r < 3 ? BOJE[n % 6] : r < 5 ? '#ffd23f' : '#4db3ff';
         if (z !== ' ') {
           if (p > 0 && nestaje < 1) {
             zvuk('s' + n, () => ton(nota(60 + [0, 2, 4, 7, 9][n % 5] + 12 * (n % 2)), 0.16, 'triangle', 0.16));
