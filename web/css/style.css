@@ -12,3 +12,12 @@ button:active { transform: translateY(4px); box-shadow: 0 1px 0 #2a1530; }
 #uvod h2 { font-size: 44px; margin: 0; color: #ffd23f; text-shadow: 0 5px 0 #2a1530; }
 #uvod button { font-size: 26px; }
 #karta { position: fixed; top: 72px; right: 12px; padding: 8px 12px; }
+
+button:disabled { opacity: .45; }
+#traka, #glazba, #karta, #poruka { z-index: 3; }
+#tama, #bljesak { position: fixed; inset: 0; pointer-events: none; opacity: 0; }
+#tama { z-index: 1; background: radial-gradient(ellipse at center, transparent 30%, rgba(30, 0, 20, .65) 65%, #07000d 100%); }
+#bljesak { z-index: 2; }
+#budilnik.kuca { animation: kuca .7s infinite; }
+@keyframes kuca { 50% { transform: scale(1.12); } }
+#poruka.veliko { font-size: 30px; white-space: normal; width: 82vw; text-align: center; }

@@ -38,7 +38,7 @@
   const prsti = new Map(); let razmak = 0, smjer = 0;
   const c = el('platno');
   const par = () => { const [a, b] = [...prsti.values()]; return [Math.hypot(b.x - a.x, b.y - a.y), Math.atan2(b.y - a.y, b.x - a.x)]; };
-  c.addEventListener('pointerdown', e => { leti = null; c.setPointerCapture(e.pointerId); prsti.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (prsti.size === 2) [razmak, smjer] = par(); });
+  c.addEventListener('pointerdown', e => { if (N.zakljucano) return; leti = null; c.setPointerCapture(e.pointerId); prsti.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (prsti.size === 2) [razmak, smjer] = par(); });
   c.addEventListener('pointermove', e => {
     const p = prsti.get(e.pointerId); if (!p) return;
     const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
@@ -53,70 +53,166 @@
     namjesti();
   });
   ['pointerup', 'pointercancel'].forEach(t => c.addEventListener(t, e => prsti.delete(e.pointerId)));
-  c.addEventListener('wheel', e => { e.preventDefault(); dalj *= e.deltaY > 0 ? 1.1 : 0.9; namjesti(); }, { passive: false });
+  c.addEventListener('wheel', e => { e.preventDefault(); if (N.zakljucano) return; dalj *= e.deltaY > 0 ? 1.1 : 0.9; namjesti(); }, { passive: false });
 
-  /* budjenje, budilnik, hodanje */
-  let buden = 0, budnost = 0, zadnji = 0;
-  /* budjenje je cista lutrija: svaki pritisak za sebe, dubina sna skrivena */
-  const slucajno = () => window.crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296;
-  const novaDubina = () => 0.07 + slucajno() * 0.15;
-  let sansa = novaDubina();
-  const poruka = (t, ms) => { const p = el('poruka'); p.textContent = t; p.classList.add('da'); clearTimeout(p._t); p._t = setTimeout(() => p.classList.remove('da'), ms || 1800); };
-  function probudi() { buden = 4.5; Z.budjenje(); poruka('TATA SE PROBUDIO!', 4200); if (navigator.vibrate) navigator.vibrate([120, 80, 300]); }
-  el('budilnik').onclick = () => {
-    if (buden > 0) return;
-    Z.budilnik();
-    if (slucajno() < sansa) probudi(); else { if (slucajno() < 0.4) budnost = 0.2 + slucajno() * 0.6; poruka('Psst...', 900); }
-  };
+  /* potez: mir -> hod -> (zadatak <-> cekanje) -> predah -> mir; budjenje -> povratak */
   const IMENA = ['Crveni', 'Plavi', 'Zeleni', 'Žuti'], BOJA = ['#ff4f6d', '#2f9bff', '#3fd16a', '#ffd23f'];
   const RAZMAK = [[-0.6, -0.5], [0.6, -0.5], [-0.6, 0.5], [0.6, 0.5]];
+  const slucajno = () => window.crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296;
+  /* budjenje je cista lutrija: svaki pritisak za sebe, dubina sna skrivena */
+  const novaDubina = () => 0.07 + slucajno() * 0.15;
+  let sansa = novaDubina(), stanje = 'mir', na = 0, zadatak = 0, ukupno = 0;
+  let budnost = 0, vire = 0, okret = 0, e = -1, trzaj = 0, let_ = null, tamaCilj = 0, tamaSad = 0, puls = 0;
+  const red = [], igre = {};
+  const kasnije = (s, fn) => red.push({ s, fn });
   const hod = soba.figure.map(() => ({ polje: 0, do_: 0, t: 0 }));
   const mjesto = (i, n) => { const p = soba.polja[n].clone(); p.x += RAZMAK[i][0]; p.z += RAZMAK[i][1]; return p; };
-  const postavi = i => soba.figure[i].position.copy(mjesto(i, hod[i].polje));
-  const naRedu = () => { const g = el('hodaj'); g.textContent = '👣 ' + IMENA[na]; g.style.background = BOJA[na]; };
-  const dalje = () => { for (let k = 1; k <= hod.length; k++) { const j = (na + k) % hod.length; if (hod[j].polje < soba.polja.length - 1) { na = j; return; } } };
-  let na = 0;
-  const igre = {};
-  el('hodaj').onclick = () => {
-    const h = hod[na]; if (h.do_ > h.polje || buden > 0) return;
-    zadnji = na; const f0 = soba.polja[h.polje]; poleti(f0.x, f0.z, kam.aspect < 1 ? 58 : 44);
-    h.do_ = h.polje + 1 + Math.floor(Math.random() * 3);
-    if (h.do_ >= soba.polja.length) h.do_ = soba.polja.length - 1;
-  };
-  el('karta').onclick = () => poleti(0, 16, kam.aspect < 1 ? 190 : 108);
-  el('glazba').onclick = e => {
-    if (Z.ukljucen) Z.ugasi(); else Z.pokreni();
-    e.target.textContent = Z.ukljucen ? '🔊' : '🔇';
-  };
-  el('start').onclick = () => { el('uvod').remove(); Z.pokreni(); };
 
-  naRedu();
+  const sloj = id => { const d = document.createElement('div'); d.id = id; document.body.appendChild(d); return d; };
+  const tama = sloj('tama'), bljesak = sloj('bljesak');
+  const bljesni = boja => {
+    bljesak.style.transition = 'none'; bljesak.style.background = boja; bljesak.style.opacity = 0.95; void bljesak.offsetWidth;
+    bljesak.style.transition = 'opacity 1.1s'; bljesak.style.opacity = 0;
+  };
+  const poruka = (tekst, ms, veliko) => {
+    const p = el('poruka'); p.textContent = tekst; p.classList.toggle('veliko', !!veliko); p.classList.add('da');
+    clearTimeout(p._t); p._t = setTimeout(() => p.classList.remove('da'), ms || 1800);
+  };
+
+  /* kamera: igrac na redu ili tata */
+  const TG = tata.glava.getWorldPosition(new T.Vector3());
+  const blizu = () => kam.aspect < 1 ? 58 : 44;
+  const gledajIgraca = i => { const p = soba.figure[i].position; poleti(p.x, p.z, blizu()); };
+  const gledajTatu = d => poleti(TG.x, TG.z - 3, d);
+
+  const dugmad = () => {
+    const h = el('hodaj'), b = el('budilnik');
+    h.textContent = '👣 ' + IMENA[na]; h.style.background = BOJA[na]; h.disabled = stanje !== 'mir';
+    b.disabled = stanje !== 'zadatak'; b.textContent = zadatak ? '⏰ Pritisni (još ' + zadatak + ')' : '⏰ Budilnik';
+    b.classList.toggle('kuca', stanje === 'zadatak');
+  };
+  const dalje = () => { for (let k = 1; k <= hod.length; k++) { const j = (na + k) % hod.length; if (hod[j].polje < soba.polja.length - 1) { na = j; return; } } };
+  const krajPoteza = () => { dalje(); stanje = 'mir'; dugmad(); gledajIgraca(na); };
+
+  /* perje i sareni komadi koji izlete iz kreveta */
+  const komadi = [];
+  const kgeo = new T.PlaneGeometry(0.45, 0.3);
+  for (let i = 0; i < 90; i++) {
+    const k = new T.Mesh(kgeo, new T.MeshBasicMaterial({ color: [0xffffff, 0xfff4d6, 0xff5d5d, 0x4db3ff, 0xffd23f, 0x5fd97a][i % 6], side: T.DoubleSide }));
+    k.visible = false; scena.add(k); komadi.push(k);
+  }
+  const eksplozija = () => komadi.forEach(k => {
+    const a = Math.random() * 6.28, v = 2 + Math.random() * 7;
+    k.position.set(TG.x, TG.y, TG.z + 1); k.visible = true;
+    k.userData = { x: Math.cos(a) * v, y: 6 + Math.random() * 11, z: Math.sin(a) * v, r: Math.random() * 9 };
+  });
+
+  function olaksanje() {
+    stanje = 'predah'; tamaCilj = 0; okret = 2.4; Z.olaksanje(); bljesni('rgba(95,217,122,.45)');
+    poruka('Uffff... tata spava! 😮‍💨', 2400, true); dugmad(); kasnije(2.6, krajPoteza);
+  }
+  function povratak() {
+    e = -1; sansa = novaDubina(); stanje = 'povratak'; N.zakljucano = false; Z.smiri();
+    const h = hod[na]; h.polje = h.do_ = 0; h.t = 0;
+    let_ = { od: soba.figure[na].position.clone(), u: 0 };
+    poruka(IMENA[na] + ' se vraća na START', 2400);
+  }
+  function prasak() {
+    e = 0; trzaj = 1; tamaCilj = 0; tamaSad = 0; bljesni('#fff'); Z.prasak(); eksplozija();
+    Object.keys(soba.predmeti).forEach(i => { igre[i] = 0.001; });
+    poruka('TATA SE PROBUDIO!!!', 4800, true); gledajTatu(24);
+    if (navigator.vibrate) navigator.vibrate([400, 80, 200, 80, 600]);
+    kasnije(5.5, povratak);
+  }
+  function probudi() {
+    if (stanje === 'budjenje') return;
+    stanje = 'budjenje'; zadatak = 0; red.length = 0; N.zakljucano = true; prsti.clear();
+    Z.tisina(); tamaCilj = 0.9; budnost = 0.6; vire = 0.6; gledajTatu(26); dugmad(); kasnije(0.6, prasak);
+  }
+  function pritisak() {
+    if (stanje !== 'zadatak') return;
+    stanje = 'cekanje';
+    const budi = slucajno() < sansa, traje = 1.1 + slucajno() * 1.8;
+    const r = (ukupno - zadatak + 1) / ukupno;
+    Z.budilnik(); Z.napni(0.35 + 0.65 * r); Z.cekanje(traje); tamaCilj = 0.45 + 0.4 * r; gledajTatu(32 - 9 * r); budnost = traje;
+    /* lazna uzbuna: nekad samo zaviri, neovisno o ishodu */
+    if (slucajno() < 0.45) kasnije(traje * (0.3 + slucajno() * 0.35), () => { vire = 0.45; Z.skripa(); });
+    poruka('. . .', traje * 1000); dugmad();
+    kasnije(traje, () => {
+      if (budi) return probudi();
+      zadatak--;
+      if (!zadatak) return olaksanje();
+      stanje = 'zadatak'; poruka('Još spava... još ' + zadatak + '×', 1700); dugmad();
+    });
+  }
+  function stigao(i, h) {
+    const buka = soba.buke[h.polje];
+    if (h.polje === soba.polja.length - 1) poruka(IMENA[i] + ' je na CILJU!', 3500, true);
+    if (!buka) { stanje = 'predah'; kasnije(0.9, krajPoteza); return dugmad(); }
+    stanje = 'priprema'; igre[h.polje] = 0.001; Z.predmet(buka[0]); poruka('BUKA!', 1400, true); trzaj = 0.3; dugmad();
+    kasnije(1.7, () => {
+      stanje = 'zadatak'; zadatak = ukupno = buka[1]; Z.napni(0.2); tamaCilj = 0.35; gledajTatu(34); budnost = 0.7;
+      poruka('Psst! Pritisni budilnik ' + zadatak + '×', 2200); dugmad();
+    });
+  }
+
+  el('budilnik').onclick = pritisak;
+  el('hodaj').onclick = () => {
+    const h = hod[na]; if (stanje !== 'mir') return;
+    stanje = 'hod'; gledajIgraca(na);
+    h.do_ = Math.min(soba.polja.length - 1, h.polje + 1 + Math.floor(Math.random() * 3));
+    dugmad();
+  };
+  el('karta').onclick = () => { if (!N.zakljucano) poleti(0, 16, kam.aspect < 1 ? 190 : 108); };
+  el('glazba').onclick = ev => {
+    if (Z.ukljucen) Z.ugasi(); else Z.pokreni();
+    ev.target.textContent = Z.ukljucen ? '🔊' : '🔇';
+  };
+  el('start').onclick = () => { el('uvod').remove(); Z.pokreni(); gledajIgraca(na); };
+
+  dugmad();
 
   const sat = new T.Clock(); let t = 0, faza = 0;
   function okvir() {
     const d = Math.min(sat.getDelta(), 0.05); t += d;
-    const staro = faza; faza = (faza + d / 4) % 1;
-    if (faza < staro && buden <= 0) Z.hrkanje();
-    const dah = faza < 0.45 ? Math.sin(faza / 0.45 * Math.PI / 2) : Math.cos((faza - 0.45) / 0.55 * Math.PI / 2);
-    buden = Math.max(0, buden - d); budnost = Math.max(0, budnost - d);
-    const b = buden > 0 ? Math.min(1, (4.5 - buden) * 4, buden * 1.5) : 0;
-    if (buden > 0 && buden < d * 2) {
-      buden = 0; sansa = novaDubina();
-      const h = hod[zadnji], uHodu = h.do_ > h.polje; h.polje = h.do_ = 0; h.t = 0; postavi(zadnji); if (uHodu) { dalje(); naRedu(); }
-      poruka(IMENA[zadnji] + ' se vraća na START', 2200);
+    for (let i = red.length - 1; i >= 0; i--) {
+      const z = red[i]; if (!z) continue;
+      z.s -= d; if (z.s <= 0) { red.splice(i, 1); z.fn(); }
     }
+    const staro = faza; faza = (faza + d / 4) % 1;
+    if (faza < staro && stanje !== 'budjenje' && stanje !== 'cekanje') Z.hrkanje();
+    const dah = faza < 0.45 ? Math.sin(faza / 0.45 * Math.PI / 2) : Math.cos((faza - 0.45) / 0.55 * Math.PI / 2);
+    budnost = Math.max(0, budnost - d); vire = Math.max(0, vire - d); okret = Math.max(0, okret - d);
+    if (e >= 0) e += d;
+    const b = e >= 0 ? Math.max(0, Math.min(1, e * 7, (5.5 - e) * 1.4)) : 0;
+    const skok = e >= 0 && e < 2.4 ? Math.abs(Math.sin(e * 8)) * (2.4 - e) * 0.6 : 0;
+    const nemir = Math.min(1, budnost);
     tata.trbuh.scale.y = 1 + dah * 0.11 * (1 - b);
-    tata.gornji.rotation.x = -b * 0.5; tata.gornji.position.y = b * 1.1;
-    tata.glava.rotation.x = b * 0.5; tata.glava.rotation.z = Math.sin(t * 22) * 0.07 * b + Math.sin(budnost * 20) * budnost * 0.15;
-    const oci = b > 0.2; tata.otv.visible = oci; tata.zatv.visible = !oci;
-    tata.usta.scale.set(1 + b * 0.5, oci ? 0.55 + b * 0.9 : 0.3 + dah * 0.55, 0.5);
+    tata.gornji.rotation.x = -b * 0.75; tata.gornji.position.y = b * 1.7 + skok;
+    tata.glava.rotation.x = b * 0.55;
+    tata.glava.rotation.y = Math.sin(Math.min(1, okret / 2.4) * Math.PI) * 0.8 + Math.sin(t * 17) * 0.16 * b;
+    tata.glava.rotation.z = Math.sin(t * 26) * 0.14 * b + Math.sin(t * 15) * nemir * 0.12;
+    tata.glava.scale.setScalar(1 + b * (0.35 + Math.sin(t * 20) * 0.05));
+    const oci = b > 0.2 || vire > 0; tata.otv.visible = oci; tata.zatv.visible = !oci;
+    tata.usta.scale.set(1 + b * 1.1, b > 0.2 ? 0.7 + b * 1.3 + Math.sin(t * 24) * 0.25 : 0.3 + dah * 0.55, 0.5);
     tata.zz.forEach((z, i) => {
       const u = (t / 4 + i / tata.zz.length) % 1;
       z.position.set(1.2 + u * 3 + Math.sin(u * 9) * 0.4, 4.6 + u * 5, -3 - u);
-      const v = 0.5 + u * 1.3; z.scale.set(v, v, 1); z.material.opacity = b > 0 ? 0 : Math.sin(u * Math.PI);
+      const v = 0.5 + u * 1.3; z.scale.set(v, v, 1); z.material.opacity = stanje === 'budjenje' || stanje === 'cekanje' ? 0 : Math.sin(u * Math.PI);
     });
-    tata.usk.visible = b > 0.2; tata.usk.position.y = 9 + Math.sin(t * 9) * 0.4;
-    lampa.intensity = 0.95 + b * 0.5; nebo.intensity = 0.62 + b * 0.04; lampa.color.setHex(b > 0 && Math.sin(t * 18) > 0 ? 0xff5a4a : 0xffb45a);
+    tata.usk.visible = b > 0.2; tata.usk.position.y = 9.5 + Math.sin(t * 9) * 0.6; tata.usk.scale.setScalar(4.5 + Math.sin(t * 16) * 1.2);
+    const crveno = b > 0 && Math.sin(t * 18) > 0;
+    lampa.intensity = 0.95 + b * 1.8; nebo.intensity = 0.62 + b * 0.15; lampa.color.setHex(crveno ? 0xff2a1a : 0xffb45a);
+    scena.background.setHex(crveno ? 0x4a0d18 : 0x141233);
+
+    komadi.forEach(k => {
+      if (!k.visible) return;
+      const v = k.userData; v.y -= 14 * d;
+      k.position.x += v.x * d; k.position.y += v.y * d; k.position.z += v.z * d;
+      k.rotation.x += v.r * d; k.rotation.y += v.r * 0.7 * d;
+      if (k.position.y < 0) k.visible = false;
+    });
+
     hod.forEach((h, i) => {
       const f = soba.figure[i];
       if (h.do_ > h.polje) {
@@ -125,20 +221,30 @@
         f.position.lerpVectors(a, z, u); f.position.y += Math.sin(u * Math.PI) * 1.3;
         f.rotation.y = Math.atan2(z.x - a.x, z.z - a.z);
         if (h.t >= 1) {
-          h.t = 0; h.polje++; Z.korak(); poleti(z.x, z.z);
-          if (h.polje === h.do_) {
-            const buka = soba.buke[h.polje];
-            if (buka) { igre[h.polje] = 0.001; Z.predmet(buka[0]); poruka('Buka! Pritisni budilnik ' + buka[1] + '×', 2600); }
-            if (h.polje === soba.polja.length - 1) poruka(IMENA[i] + ' je na CILJU!', 3500);
-            dalje(); naRedu();
-          }
+          h.t = 0; h.polje++; Z.korak(); poleti(z.x, z.z, blizu());
+          if (h.polje === h.do_) stigao(i, h);
         }
       }
     });
+    if (let_) {
+      let_.u = Math.min(1, let_.u + d / 2);
+      const f = soba.figure[na], u = let_.u;
+      f.position.lerpVectors(let_.od, mjesto(na, 0), u); f.position.y += Math.sin(u * Math.PI) * 7; f.rotation.y += d * 12;
+      poleti(f.position.x, f.position.z, blizu());
+      if (u >= 1) { let_ = null; f.rotation.y = 0; Z.korak(); kasnije(1, krajPoteza); }
+    }
     if (leti) {
       const k = Math.min(1, d * 3.5); cilj.lerp(leti.v, k); dalj += (leti.d - dalj) * k; namjesti();
       if (cilj.distanceTo(leti.v) < 0.1 && Math.abs(dalj - leti.d) < 0.5) leti = null;
     }
+    if (trzaj > 0) {
+      trzaj = Math.max(0, trzaj - d / 1.8); namjesti();
+      kam.position.x += (Math.random() - 0.5) * trzaj * 2.2; kam.position.y += (Math.random() - 0.5) * trzaj * 2.2;
+    }
+    /* mrak oko ekrana kuca kao srce */
+    tamaSad += (tamaCilj - tamaSad) * Math.min(1, d * 3); puls += d * (5 + tamaCilj * 6);
+    tama.style.opacity = tamaSad * (0.86 + 0.14 * Math.pow(Math.max(0, Math.sin(puls)), 6));
+
     N.plamen.forEach((p, i) => { p.scale.y = 1 + Math.sin(t * (9 + i * 2) + i) * 0.22; p.scale.x = 1 + Math.sin(t * 13 + i * 3) * 0.08; });
     N.kamin.intensity = 0.75 + Math.sin(t * 11) * 0.12 + Math.sin(t * 23) * 0.08;
     Object.keys(igre).forEach(i => {

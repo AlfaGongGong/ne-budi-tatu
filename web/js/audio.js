@@ -67,12 +67,58 @@
     if (ime === 'papagaj') [0, 0.28, 0.56].forEach(d => { ton(t + d, 1300, 0.2, 'sawtooth', 0.14, null, 2200); suskanje(t + d, 0.2, 2000, 3000, 0.25, 5); });
     if (ime === 'vaza') { [0, 0.18, 0.34, 0.47].forEach(d => ton(t + d, 1900 + d * 800, 0.12, 'sine', 0.25)); suskanje(t + 0.7, 0.35, 4000, 2500, 0.5, 1); [2600, 3300, 4100].forEach((h, i) => ton(t + 0.75 + i * 0.05, h, 0.3, 'triangle', 0.15)); }
   };
-  Z.budjenje = () => {
+  /* napetost: otkucaji srca i mukli ton koji raste; muzika se stisa, ne ubrzava */
+  let srce, dron, razina = 0;
+  const muzika = (v, za) => { muz.gain.cancelScheduledValues(ac.currentTime); muz.gain.setTargetAtTime(v, ac.currentTime, za || 0.3); };
+  function otkucaj() {
+    if (Z.ukljucen) { const t = ac.currentTime; ton(t, 75, 0.2, 'sine', 0.35 + razina * 0.6, null, 40); ton(t + 0.19, 64, 0.18, 'sine', 0.25 + razina * 0.45, null, 36); }
+    srce = setTimeout(otkucaj, 1100 - razina * 640);
+  }
+  function stani() {
+    clearTimeout(srce); srce = null;
+    if (dron) { const t = ac.currentTime; dron.g.gain.cancelScheduledValues(t); dron.g.gain.setTargetAtTime(0.0001, t, 0.05); dron.o.forEach(o => o.stop(t + 0.3)); dron = null; }
+  }
+  Z.napni = r => {
+    if (!ac) return;
+    razina = r; muzika(0.1);
+    if (!dron) {
+      const g = ac.createGain(), filtar = ac.createBiquadFilter(); g.gain.value = 0.0001; filtar.type = 'lowpass'; filtar.frequency.value = 600;
+      const o = [110, 116.5].map(hz => { const x = ac.createOscillator(); x.type = 'sawtooth'; x.frequency.value = hz; x.connect(filtar); x.start(); return x; });
+      filtar.connect(g); g.connect(glavni); dron = { g, o, filtar };
+    }
+    const t = ac.currentTime;
+    dron.g.gain.setTargetAtTime(0.02 + r * 0.09, t, 0.6);
+    dron.filtar.frequency.setTargetAtTime(300 + r * 1500, t, 0.8);
+    dron.o.forEach((x, i) => x.frequency.setTargetAtTime([110, 116.5][i] * (1 + r * 0.5), t, 1.2));
+    if (!srce) otkucaj();
+  };
+  Z.smiri = () => { if (!ac) return; stani(); muzika(0.55, 1); };
+  Z.tisina = () => { if (!ac) return; stani(); muzika(0.0001, 0.02); };
+  /* sat koji otkucava i zvuk koji se penje dok se ceka ishod */
+  Z.cekanje = traje => {
     if (!Z.ukljucen) return;
     const t = ac.currentTime;
-    muz.gain.setValueAtTime(0.0001, t); muz.gain.linearRampToValueAtTime(0.55, t + 5);
-    for (let i = 0; i < 28; i++) ton(t + i * 0.055, i % 2 ? 1750 : 2150, 0.07, 'square', 0.09);
-    ton(t + 0.3, 140, 0.5, 'sawtooth', 0.35, null, 330); ton(t + 0.8, 330, 1.3, 'sawtooth', 0.35, null, 95);
-    suskanje(t + 0.3, 1.8, 500, 900, 0.5, 1.2);
+    for (let s = 0.25; s < traje - 0.1; s += 0.42) ton(t + s, 2400, 0.04, 'square', 0.07);
+    ton(t + 0.1, 300, traje, 'sine', 0.07, null, 900);
+  };
+  Z.skripa = () => { if (!Z.ukljucen) return; const t = ac.currentTime; ton(t, 210, 0.45, 'sawtooth', 0.2, null, 640); suskanje(t, 0.4, 700, 1900, 0.3, 8); };
+  Z.olaksanje = () => {
+    if (!ac) return;
+    stani(); muzika(0.55, 1.5);
+    if (!Z.ukljucen) return;
+    const t = ac.currentTime;
+    suskanje(t, 1.3, 1800, 300, 0.45, 1.5);
+    [60, 64, 67, 72, 76, 79].forEach((n, i) => ton(t + 0.6 + i * 0.11, f(n), 0.7, 'triangle', 0.22));
+  };
+  Z.prasak = () => {
+    if (!ac) return;
+    stani(); muzika(0.0001, 0.02);
+    const t = ac.currentTime;
+    muz.gain.setTargetAtTime(0.55, t + 5.5, 1.2);
+    if (!Z.ukljucen) return;
+    ton(t, 160, 1.6, 'sine', 1, null, 28); ton(t, 90, 1.2, 'square', 0.4, null, 30);
+    suskanje(t, 0.5, 3500, 600, 0.9, 0.6); suskanje(t + 0.05, 2.2, 700, 90, 0.7, 0.8);
+    for (let i = 0; i < 34; i++) ton(t + 0.25 + i * 0.055, i % 2 ? 1750 : 2150, 0.07, 'square', 0.12);
+    [[0.5, 140, 360, 0.6], [1.15, 360, 110, 1.4], [2.7, 130, 300, 0.4], [3.15, 300, 80, 1.3]].forEach(([s, x, y, d]) => { ton(t + s, x, d, 'sawtooth', 0.45, null, y); ton(t + s, x * 1.02, d, 'square', 0.12, null, y); suskanje(t + s, d, 500, 1000, 0.35, 1.2); });
   };
 })(window.NBT);
