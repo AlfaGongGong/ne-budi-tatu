@@ -7,18 +7,61 @@
     g.lineWidth = 7; g.strokeStyle = '#2a1530'; g.lineJoin = g.lineCap = 'round';
     const elipsa = (x, y, a, b, boja) => { g.beginPath(); g.ellipse(x, y, a, b, 0, 0, 7); g.fillStyle = boja; g.fill(); g.stroke(); };
     const put = (t, boja) => { g.beginPath(); t.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](p[0], p[1])); g.closePath(); g.fillStyle = boja; g.fill(); g.stroke(); };
-    if (ime === 'patka') { elipsa(128, 150, 58, 38, '#ffe14a'); elipsa(160, 100, 32, 32, '#ffe14a'); put([[186, 98], [220, 108], [186, 118]], '#ff8c2a'); elipsa(166, 92, 5, 5, '#2a1530'); }
-    if (ime === 'lonac') { put([[68, 108], [188, 108], [174, 188], [82, 188]], '#c9d3e6'); elipsa(128, 106, 66, 17, '#eef3ff'); elipsa(128, 80, 12, 12, '#ff7a59'); elipsa(52, 130, 14, 9, '#8f9bb5'); elipsa(204, 130, 14, 9, '#8f9bb5'); }
-    if (ime === 'daska') { put([[56, 150], [190, 90], [208, 122], [74, 182]], '#c98a4b'); put([[104, 92], [118, 58], [132, 96], [170, 70], [148, 108]], '#fff'); }
     if (ime === 'macka') { put([[76, 112], [82, 48], [116, 88]], '#ff9f43'); put([[180, 112], [174, 48], [140, 88]], '#ff9f43'); elipsa(128, 130, 62, 52, '#ff9f43'); elipsa(104, 122, 9, 13, '#2a1530'); elipsa(152, 122, 9, 13, '#2a1530'); elipsa(128, 148, 9, 6, '#ff5f8f'); g.beginPath(); [[-1, 0], [-1, 1], [1, 0], [1, 1]].forEach(([s, k]) => { g.moveTo(128 + s * 24, 152 + k * 8); g.lineTo(128 + s * 82, 142 + k * 24); }); g.stroke(); }
-    if (ime === 'bubanj') { put([[68, 110], [188, 110], [178, 182], [78, 182]], '#e63d5a'); elipsa(128, 110, 60, 20, '#fff3d6'); g.beginPath(); g.moveTo(70, 52); g.lineTo(118, 104); g.moveTo(186, 52); g.lineTo(138, 104); g.stroke(); elipsa(68, 50, 10, 10, '#ffd23f'); elipsa(188, 50, 10, 10, '#ffd23f'); }
-    if (ime === 'auto') { put([[52, 150], [66, 118], [96, 112], [112, 84], [168, 84], [188, 116], [208, 124], [208, 160], [52, 160]], '#3fc1c9'); elipsa(90, 164, 22, 22, '#3a3350'); elipsa(172, 164, 22, 22, '#3a3350'); put([[120, 94], [160, 94], [172, 114], [108, 114]], '#dff6ff'); }
-    if (ime === 'lopta') { elipsa(128, 128, 64, 64, '#ff5d5d'); g.beginPath(); g.ellipse(128, 128, 26, 64, 0.5, 0, 7); g.fillStyle = '#ffd23f'; g.fill(); g.stroke(); elipsa(104, 100, 10, 14, '#fff'); }
+    if (ime === 'kukavica') { put([[70, 108], [186, 108], [180, 204], [76, 204]], '#a9693f'); put([[54, 112], [128, 44], [202, 112]], '#e63d5a'); elipsa(128, 156, 34, 34, '#fff3d6'); g.beginPath(); g.moveTo(128, 134); g.lineTo(128, 156); g.lineTo(146, 164); g.stroke(); elipsa(128, 96, 17, 15, '#ffd23f'); }
+    if (ime === 'papagaj') { put([[104, 150], [88, 212], [128, 176]], '#4db3ff'); elipsa(128, 130, 44, 62, '#3fae5a'); elipsa(134, 86, 36, 34, '#ff5d5d'); put([[160, 78], [200, 96], [164, 110]], '#ffd23f'); elipsa(142, 78, 6, 6, '#2a1530'); elipsa(116, 142, 18, 36, '#ffd23f'); }
+    if (ime === 'vaza') { put([[104, 56], [152, 56], [144, 90], [182, 140], [160, 200], [96, 200], [74, 140], [112, 90]], '#4db3ff'); g.beginPath(); g.moveTo(130, 92); g.lineTo(114, 126); g.lineTo(140, 148); g.lineTo(122, 190); g.stroke(); }
+  }
+
+  /* veliki predmet pored polja; anim(u) ide od 0 do 1 kad neko stane na polje */
+  function predmet(ime) {
+    const g = new T.Group(), dio = new T.Group(); g.add(dio);
+    const oko = (kam, x, y, z, r) => D(kam, S(r || 0.1), 0x2a1530, x, y, z, { obrub: 0 });
+    D(g, V(1.5, 1.65, 0.2), 0xf3e2c0, 0, 0.1, 0);
+    let anim;
+    if (ime === 'macka') {
+      D(dio, S(0.9), 0xff9f43, 0, 0.95, -0.2, { s: [1, 0.95, 1.2] });
+      const gl = new T.Group(); gl.position.set(0, 2, 0.45); dio.add(gl);
+      D(gl, S(0.75), 0xff9f43, 0, 0, 0, { s: [1.1, 0.95, 1] });
+      [-0.45, 0.45].forEach(x => { D(gl, N.tokar([[0.32, 0], [0.01, 0.6]]), 0xff9f43, x, 0.45, 0, { r: [0, 0, -x * 0.6] }); oko(gl, x * 0.6, 0.12, 0.68, 0.11); D(dio, S(0.3), 0xfff4e6, x * 1.1, 0.35, 0.75); });
+      D(gl, S(0.3), 0xfff4e6, 0, -0.22, 0.58, { s: [1.3, 0.8, 1] }); D(gl, S(0.1), 0xff5f8f, 0, -0.1, 0.9, { obrub: 0 });
+      const rep = new T.Group(); rep.position.set(0, 0.6, -1.1); dio.add(rep);
+      D(rep, N.cijev([[0, 0, 0], [0.8, 0.2, -0.3], [1.2, 1.2, -0.2], [0.9, 2, 0]], 0.2), 0xe8842c); D(rep, S(0.24), 0xfff4e6, 0.9, 2, 0);
+      anim = u => { const k = Math.sin(u * Math.PI); dio.position.y = k * 1.6; dio.scale.y = 1 + k * 0.25; rep.rotation.z = Math.sin(u * 30) * 0.5 * k; };
+    }
+    if (ime === 'kukavica') {
+      D(dio, K(1.8, 2.6, 1, 0.2), 0x9a5a36, 0, 1.5, 0);
+      [-0.55, 0.55].forEach(x => D(dio, K(1.6, 0.3, 1.3, 0.14), 0xe63d5a, x, 3.15, 0, { r: [0, 0, x > 0 ? -0.7 : 0.7] }));
+      D(dio, V(0.65, 0.65, 0.15), 0xfff4e6, 0, 1.3, 0.55, { r: [Math.PI / 2, 0, 0] });
+      D(dio, K(0.08, 0.45, 0.06, 0.02), 0x2a1530, 0, 1.48, 0.68, { obrub: 0 }); D(dio, K(0.35, 0.08, 0.06, 0.02), 0x2a1530, 0.15, 1.3, 0.68, { obrub: 0 });
+      D(dio, V(0.4, 0.4, 0.1), 0x3b2030, 0, 2.45, 0.52, { r: [Math.PI / 2, 0, 0] });
+      const pt = new T.Group(); pt.position.set(0, 2.45, 0.3); dio.add(pt);
+      D(pt, S(0.34), 0xffd23f, 0, 0, 0); D(pt, N.tokar([[0.14, 0], [0.01, 0.35]]), 0xff8c2a, 0, 0, 0.3, { r: [Math.PI / 2, 0, 0] }); oko(pt, -0.13, 0.1, 0.3, 0.06); oko(pt, 0.13, 0.1, 0.3, 0.06);
+      anim = u => { pt.position.z = 0.3 + Math.max(0, Math.sin(u * Math.PI * 4)) * 1.1; dio.rotation.z = Math.sin(u * 40) * 0.05 * Math.sin(u * Math.PI); };
+    }
+    if (ime === 'papagaj') {
+      D(g, V(0.14, 0.14, 1.8), 0x8a4b2a, 0, 1, 0); D(g, V(0.12, 0.12, 2), 0x8a4b2a, 0, 1.9, 0, { r: [0, 0, Math.PI / 2] });
+      dio.position.y = 1.9;
+      D(dio, S(0.6), 0x3fae5a, 0, 0.75, 0, { s: [0.95, 1.3, 0.9] }); D(dio, S(0.52), 0xff5d5d, 0, 1.75, 0.1);
+      D(dio, N.tokar([[0.24, 0], [0.16, 0.25], [0.01, 0.55]]), 0xffd23f, 0, 1.68, 0.5, { r: [2.0, 0, 0] });
+      [-0.22, 0.22].forEach(x => { D(dio, S(0.16), 0xffffff, x, 1.9, 0.47); oko(dio, x, 1.9, 0.63, 0.07); });
+      const krila = [-1, 1].map(x => { const k = new T.Group(); k.position.set(x * 0.5, 1.15, 0); dio.add(k); D(k, S(0.45), 0x4db3ff, x * 0.12, -0.45, 0, { s: [0.45, 1.3, 0.9] }); return { k, x }; });
+      D(dio, N.cijev([[0, 0.3, -0.3], [0, -0.3, -0.7], [0, -1, -0.8]], 0.17), 0x4db3ff);
+      anim = u => { const k = Math.sin(u * Math.PI); krila.forEach(w => { w.k.rotation.z = w.x * k * (1.3 + Math.sin(u * 45) * 0.8); }); dio.position.y = 1.9 + k * 0.9; };
+    }
+    if (ime === 'vaza') {
+      D(g, V(1, 1.1, 0.25), 0xb97046, 0, 1.45, 0); D(g, V(0.22, 0.3, 1.3), 0x9a5a36, 0, 0.75, 0);
+      dio.position.y = 1.58;
+      D(dio, N.tokar([[0.01, 0], [0.5, 0], [0.85, 0.6], [0.7, 1.1], [0.3, 1.5], [0.45, 1.9], [0.01, 1.85]]), 0x4db3ff);
+      [[-0.45, 2.6, 0xff5d5d], [0.1, 2.95, 0xffd23f], [0.55, 2.5, 0xc084fc]].forEach(([x, y, b]) => { D(dio, N.cijev([[0, 1.6, 0], [x * 0.5, 2.1, 0], [x, y, 0]], 0.06), 0x3fae5a, 0, 0, 0, { obrub: 0 }); D(dio, S(0.3), b, x, y, 0); D(dio, S(0.12), 0xfff4d6, x, y, 0.27, { obrub: 0 }); });
+      anim = u => { const k = Math.sin(u * Math.PI); dio.rotation.z = Math.sin(u * 22) * 0.6 * k; dio.position.y = 1.58 + Math.abs(Math.sin(u * 22)) * 0.2 * k; };
+    }
+    return { g, anim };
   }
 
   function poljaPuta(soba) {
     const kriva = new T.CatmullRomCurve3(N.PUT.map(p => new T.Vector3(p[0], 0, p[1])));
-    const polja = [];
+    const polja = [], predmeti = {};
     for (let i = 0; i < N.BROJ_POLJA; i++) {
       const u = i / (N.BROJ_POLJA - 1), p = kriva.getPointAt(u), t = kriva.getTangentAt(u);
       const oblik = new T.Shape(), tocke = [];
@@ -31,26 +74,25 @@
       const geo = new T.ExtrudeGeometry(oblik, { depth: 0.14, bevelEnabled: true, bevelSize: 0.1, bevelThickness: 0.09, bevelSegments: 3 });
       geo.rotateX(-Math.PI / 2);
       const kut = Math.atan2(-t.z, t.x), buka = N.BUKA[i];
-      D(soba, geo, 0xfff4d6, p.x, 0.12, p.z, { r: [0, kut, 0], s: [1.14, 0.9, 1.14], obrub: 0.07 });
-      D(soba, geo, N.BOJE[i % N.BOJE.length], p.x, 0.2, p.z, { r: [0, kut, 0], s: [0.9, 1, 0.9], obrub: 0 });
-      const tex = N.platno(256, 256, g => {
-        if (buka) {
+      D(soba, geo, 0xfff4d6, p.x, 0.12, p.z, { r: [0, kut, 0], s: [1.75, 0.9, 1.75], obrub: 0.07 });
+      D(soba, geo, N.BOJE[i % N.BOJE.length], p.x, 0.2, p.z, { r: [0, kut, 0], s: [1.42, 1, 1.42], obrub: 0 });
+      if (buka) {
+        const tex = N.platno(256, 256, g => {
           g.fillStyle = '#fffaf0'; g.beginPath(); g.arc(128, 128, 112, 0, 7); g.fill();
           g.save(); g.translate(128, 122); g.scale(0.92, 0.92); g.translate(-128, -128); ikona(g, buka[0]); g.restore();
           g.fillStyle = '#2a1530'; g.beginPath(); g.arc(204, 204, 46, 0, 7); g.fill();
           g.fillStyle = '#ffe14a'; g.font = 'bold 62px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(buka[1], 204, 207);
-        } else {
-          g.fillStyle = 'rgba(255,255,255,.75)';
-          [[112, 150, 30, 46], [150, 80, 12, 14], [120, 68, 13, 16], [90, 76, 12, 15], [68, 98, 11, 13]].forEach(e => { g.beginPath(); g.ellipse(e[0] + 16, e[1], e[2], e[3], 0, 0, 7); g.fill(); });
-        }
-      });
-      const vel = buka ? 1.5 : 0.95;
-      const zn = new T.Mesh(new T.PlaneGeometry(vel, vel), new T.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, color: buka ? 0xf2ead8 : 0xffffff }));
-      zn.rotation.set(-Math.PI / 2, 0, buka ? 0 : kut - Math.PI / 2);
-      zn.position.set(p.x, 0.45, p.z); soba.add(zn);
+        });
+        const zn = new T.Mesh(new T.PlaneGeometry(2.4, 2.4), new T.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, color: 0xf2ead8 }));
+        zn.rotation.x = -Math.PI / 2; zn.position.set(p.x, 0.47, p.z); soba.add(zn);
+        const pr = predmet(buka[0]);
+        if (buka[2] === 0) pr.g.position.set(buka[3][0], 0, buka[3][1]);
+        else pr.g.position.set(p.x - t.z * buka[2] * buka[3], 0, p.z + t.x * buka[2] * buka[3]);
+        soba.add(pr.g); predmeti[i] = pr;
+      }
       polja.push(new T.Vector3(p.x, 0.42, p.z));
     }
-    return polja;
+    return { polja, predmeti };
   }
 
   function podIZidovi(soba) {
@@ -242,8 +284,8 @@
   N.tatinaSoba = scena => {
     const soba = new T.Group(); scena.add(soba);
     podIZidovi(soba); namjestaj(soba);
-    const polja = poljaPuta(soba), dijelovi = tata(soba);
+    const { polja, predmeti } = poljaPuta(soba), dijelovi = tata(soba);
     const figure = [0xff4f6d, 0x2f9bff].map((b, i) => { const f = figurica(b); f.position.copy(polja[i]); soba.add(f); return f; });
-    return { polja, figure, tata: dijelovi, sirina: W, dubina: H };
+    return { polja, predmeti, figure, tata: dijelovi, sirina: W, dubina: H };
   };
 })(window.NBT);

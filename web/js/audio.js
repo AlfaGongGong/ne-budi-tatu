@@ -53,6 +53,14 @@
   };
   Z.budilnik = () => { if (!Z.ukljucen) return; const t = ac.currentTime; ton(t, 190, 0.09, 'square', 0.2, null, 90); ton(t + 0.02, 1900, 0.2, 'sine', 0.2); ton(t + 0.02, 2450, 0.16, 'sine', 0.12); };
   Z.korak = () => { if (!Z.ukljucen) return; const t = ac.currentTime; ton(t, 320 + Math.random() * 90, 0.09, 'sine', 0.25, null, 150); };
+  Z.predmet = ime => {
+    if (!Z.ukljucen) return;
+    const t = ac.currentTime;
+    if (ime === 'macka') { ton(t, 500, 0.25, 'sawtooth', 0.22, null, 900); ton(t + 0.24, 900, 0.55, 'sawtooth', 0.22, null, 420); }
+    if (ime === 'kukavica') [0, 0.6].forEach(d => { ton(t + d, f(76), 0.22, 'triangle', 0.4); ton(t + d + 0.24, f(72), 0.3, 'triangle', 0.4); });
+    if (ime === 'papagaj') [0, 0.28, 0.56].forEach(d => { ton(t + d, 1300, 0.2, 'sawtooth', 0.14, null, 2200); suskanje(t + d, 0.2, 2000, 3000, 0.25, 5); });
+    if (ime === 'vaza') { [0, 0.18, 0.34, 0.47].forEach(d => ton(t + d, 1900 + d * 800, 0.12, 'sine', 0.25)); suskanje(t + 0.7, 0.35, 4000, 2500, 0.5, 1); [2600, 3300, 4100].forEach((h, i) => ton(t + 0.75 + i * 0.05, h, 0.3, 'triangle', 0.15)); }
+  };
   Z.budjenje = () => {
     if (!Z.ukljucen) return;
     const t = ac.currentTime;

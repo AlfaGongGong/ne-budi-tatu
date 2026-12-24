@@ -62,9 +62,10 @@
   };
   const hod = soba.figure.map(() => ({ polje: 0, do_: 0, t: 0 })); hod[1].polje = hod[1].do_ = 1;
   let na = 0;
+  const igre = {};
   el('hodaj').onclick = () => {
     const h = hod[na]; if (h.do_ > h.polje || buden > 0) return;
-    h.do_ = h.polje + 1 + Math.floor(Math.random() * 4);
+    h.do_ = h.polje + 1 + Math.floor(Math.random() * 3);
     if (h.do_ >= soba.polja.length) h.do_ = soba.polja.length - 1;
   };
   el('glazba').onclick = e => {
@@ -109,14 +110,18 @@
           h.t = 0; h.polje++; Z.korak();
           if (h.polje === h.do_) {
             const buka = N.BUKA[h.polje];
-            if (buka) poruka('Buka! Pritisni budilnik ' + buka[1] + '×', 2600);
+            if (buka) { igre[h.polje] = 0.001; Z.predmet(buka[0]); poruka('Buka! Pritisni budilnik ' + buka[1] + '×', 2600); }
             na = 1 - na;
           }
         }
       }
     });
+    Object.keys(igre).forEach(i => {
+      igre[i] = Math.min(1, igre[i] + d / 1.6); soba.predmeti[i].anim(igre[i]);
+      if (igre[i] >= 1) delete igre[i];
+    });
     crtac.render(scena, kam); requestAnimationFrame(okvir);
   }
   okvir();
-  N.proba = { probudi, kamera: (x, z, d) => { cilj.set(x, 0, z); dalj = d; namjesti(); } };
+  N.proba = { probudi, predmet: i => { igre[i] = 0.001; }, kamera: (x, z, d) => { cilj.set(x, 0, z); dalj = d; namjesti(); } };
 })(window.NBT);
