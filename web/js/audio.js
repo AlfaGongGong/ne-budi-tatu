@@ -29,7 +29,7 @@
       if (korak % 2 === 0) ton(t, korak % 4 ? 1500 : 2100, 0.03, 'square', 0.035 + n * 0.05, muz);
       if (n > 0.4 && korak % 4 === 0) { ton(t, 70, 0.18, 'sine', n * 0.6, muz, 40); ton(t + 0.17, 62, 0.16, 'sine', n * 0.4, muz, 38); }
       if (n > 0.65) ton(t, f(81 + (korak % 2)), 0.14, 'sawtooth', 0.018, muz);
-      sljedece += 0.27 - n * 0.09; korak++;
+      sljedece += 0.27; korak++;
     }
   }
   Z.pokreni = () => {

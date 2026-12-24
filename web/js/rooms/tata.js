@@ -133,6 +133,40 @@
     [-2.6, 2.6].forEach(dx => (vodoravno ? [-1.2, 1.2] : [-3, 0, 3]).forEach(dz => { D(kam, V(0.16, 0.2, 1.3), 0x6d3f27, dx, 0.6, dz); D(kam, S(0.28), 0xffd23f, dx, 1.4, dz); }));
   }
 
+  /* strelice na podu pokazuju smjer izmedju polja */
+  function strelice(scena, polja) {
+    const tex = N.platno(128, 128, c => {
+      c.lineJoin = c.lineCap = 'round';
+      const v = () => { c.beginPath(); c.moveTo(28, 84); c.lineTo(64, 44); c.lineTo(100, 84); c.stroke(); };
+      c.strokeStyle = '#2a1530'; c.lineWidth = 34; v(); c.strokeStyle = '#fff4d6'; c.lineWidth = 18; v();
+    });
+    const mat = new T.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, opacity: 0.85, color: 0xe8dfc8 });
+    const geo = new T.PlaneGeometry(1.5, 1.5);
+    for (let i = 0; i < polja.length - 1; i++) {
+      const a = polja[i], b = polja[i + 1], dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz);
+      const n = Math.max(1, Math.floor((d - 3.6) / 1.7) + 1);
+      for (let k = 0; k < n; k++) {
+        const u = n === 1 ? 0.5 : (2 + (d - 4) * k / (n - 1)) / d;
+        const g = new T.Group(); g.position.set(a.x + dx * u, 0.09, a.z + dz * u); g.rotation.y = Math.atan2(-dx, -dz); scena.add(g);
+        const m = new T.Mesh(geo, mat); m.rotation.x = -Math.PI / 2; g.add(m);
+      }
+    }
+  }
+
+  /* veliki natpis i prsten za START i CILJ */
+  function oznaka(scena, p, tekst, boja) {
+    const prsten = new T.Mesh(new T.RingGeometry(2, 2.6, 40), new T.MeshBasicMaterial({ color: boja }));
+    prsten.rotation.x = -Math.PI / 2; prsten.position.set(p.x, 0.11, p.z); scena.add(prsten);
+    const tex = N.platno(384, 160, c => {
+      c.fillStyle = '#2a1530'; c.fillRect(0, 0, 384, 160);
+      c.fillStyle = boja; c.fillRect(12, 12, 360, 136);
+      if (tekst === 'CILJ') for (let i = 0; i < 24; i++) { c.fillStyle = i % 2 ? '#fff' : '#2a1530'; c.fillRect(12 + i * 15, 12, 15, 15); c.fillStyle = i % 2 ? '#2a1530' : '#fff'; c.fillRect(12 + i * 15, 133, 15, 15); }
+      c.fillStyle = '#2a1530'; c.font = 'bold 88px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(tekst, 192, 82);
+    });
+    const s = new T.Sprite(new T.SpriteMaterial({ map: tex, depthTest: false }));
+    s.position.set(p.x, 5, p.z); s.scale.set(5.4, 2.25, 1); s.renderOrder = 5; scena.add(s);
+  }
+
   /* cijeli put kroz kucu: polja i predmeti u mjerama kuce */
   function put(scena, grupe) {
     const polja = [], predmeti = {}, buke = {};
@@ -144,15 +178,29 @@
       buke[i] = buka;
       const pr = predmet(buka[0]); pr.g.position.set(buka[3], 0, buka[4]); scena.add(pr.g); predmeti[i] = pr;
     };
-    N.OBILAZAK.forEach(korak => {
+    N.OBILAZAK.forEach((korak, rb) => {
       if (typeof korak !== 'string') { hodnik(scena, korak[0], korak[1], korak[2]); dodaj(korak[0], korak[1], korak[2] ? 0 : Math.PI / 2); return; }
       const o = N.SOBE[korak];
       const kriva = new T.CatmullRomCurve3(o.put.map(p => new T.Vector3(p[0] + o.x, 0, p[1] + o.z)));
-      for (let i = 0; i < o.broj; i++) {
-        const u = i / (o.broj - 1), p = kriva.getPointAt(u), t = kriva.getTangentAt(u), b = o.buka[i];
+      /* polja s oznakom ostaju uz svoje predmete; izmedju njih slucajno 1 ili 2 u boji */
+      const s = Object.keys(o.buka).map(Number).sort((x, y) => x - y).map(i => [i / (o.broj - 1), o.buka[i]]);
+      const lista = rb === 0 ? [[0]] : [];
+      lista.push([s[0][0] / 2]);
+      s.forEach((m, j) => {
+        lista.push(m);
+        if (j === s.length - 1) return;
+        const n = 1 + Math.floor(Math.random() * 2);
+        for (let k = 1; k <= n; k++) lista.push([m[0] + (s[j + 1][0] - m[0]) * k / (n + 1)]);
+      });
+      lista.push([(s[s.length - 1][0] + 1) / 2]);
+      lista.forEach(([u, b]) => {
+        const p = kriva.getPointAt(u), t = kriva.getTangentAt(u);
         dodaj(p.x, p.z, Math.atan2(-t.z, t.x), b && [b[0], b[1], 0, b[2][0] + o.x, b[2][1] + o.z]);
-      }
+      });
     });
+    strelice(scena, polja);
+    oznaka(scena, polja[0], 'START', '#3fd16a');
+    oznaka(scena, polja[polja.length - 1], 'CILJ', '#ffd23f');
     return { polja, predmeti, buke };
   }
 
@@ -363,7 +411,7 @@
     N.boravak(soba(scena, 'boravak', { gore: -10, lijevo: 5, pod: ['#c99560', '#d2a06a', '#bd8a57', '#c6925f'], tapeta: ['#2f7f7a', '#388d87'] }));
     N.djecija(soba(scena, 'djecija', { desno: 5, pod: ['#d9a86c', '#e3b67a', '#cf9d62', '#dcae72'], tapeta: ['#8a5bb5', '#9a6bc4'] }));
     const p = put(scena, {});
-    const figure = [0xff4f6d, 0x2f9bff].map((b, i) => { const f = figurica(b); f.position.copy(p.polja[i]); scena.add(f); return f; });
+    const figure = [0xff4f6d, 0x2f9bff, 0x3fd16a, 0xffd23f].map((b, i) => { const f = figurica(b); f.scale.setScalar(0.8); f.position.copy(p.polja[0]); f.position.x += i % 2 ? 0.6 : -0.6; f.position.z += i < 2 ? -0.5 : 0.5; scena.add(f); return f; });
     return Object.assign(p, { figure, tata: dijelovi, granice: { x0: -36, x1: 36, z0: -20, z1: 46 } });
   };
 })(window.NBT);

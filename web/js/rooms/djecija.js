@@ -52,6 +52,9 @@
       c.strokeStyle = '#8a8fa8'; c.lineWidth = 46; c.strokeRect(60, 56, 392, 272);
       c.strokeStyle = '#fff4d6'; c.lineWidth = 5; c.setLineDash([18, 16]); c.strokeRect(60, 56, 392, 272);
       kr(256, 192, 66, '#4db3ff'); kr(256, 192, 34, '#bde0fe');
+      c.fillStyle = '#ffd23f'; c.strokeStyle = '#2a1530'; c.lineWidth = 6; c.beginPath();
+      [[345, 172], [405, 172], [405, 145], [470, 192], [405, 239], [405, 212], [345, 212]].forEach((p, i) => c[i ? 'lineTo' : 'moveTo'](p[0], p[1]));
+      c.closePath(); c.fill(); c.stroke();
       [[150, 130], [370, 140], [140, 260], [360, 255]].forEach(([x, y]) => { kr(x, y, 26, '#3fae5a'); kr(x, y - 8, 14, '#5fd97a'); });
     });
     const tp = new T.Mesh(new T.PlaneGeometry(17, 12), new T.MeshToonMaterial({ map: tepih }));

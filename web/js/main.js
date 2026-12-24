@@ -56,20 +56,30 @@
   c.addEventListener('wheel', e => { e.preventDefault(); dalj *= e.deltaY > 0 ? 1.1 : 0.9; namjesti(); }, { passive: false });
 
   /* budjenje, budilnik, hodanje */
-  let buden = 0, budnost = 0, pragBudjenja = 3 + Math.floor(Math.random() * 6), pritisci = 0;
+  let buden = 0, budnost = 0, zadnji = 0;
+  /* budjenje je cista lutrija: svaki pritisak za sebe, dubina sna skrivena */
+  const slucajno = () => window.crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296;
+  const novaDubina = () => 0.07 + slucajno() * 0.15;
+  let sansa = novaDubina();
   const poruka = (t, ms) => { const p = el('poruka'); p.textContent = t; p.classList.add('da'); clearTimeout(p._t); p._t = setTimeout(() => p.classList.remove('da'), ms || 1800); };
   function probudi() { buden = 4.5; Z.budjenje(); poruka('TATA SE PROBUDIO!', 4200); if (navigator.vibrate) navigator.vibrate([120, 80, 300]); }
   el('budilnik').onclick = () => {
     if (buden > 0) return;
-    Z.budilnik(); pritisci++; Z.napetost = Math.min(1, pritisci / 8); budnost = 0.6;
-    if (pritisci >= pragBudjenja) probudi(); else poruka('Psst... ' + pritisci, 900);
+    Z.budilnik();
+    if (slucajno() < sansa) probudi(); else { if (slucajno() < 0.4) budnost = 0.2 + slucajno() * 0.6; poruka('Psst...', 900); }
   };
-  const hod = soba.figure.map(() => ({ polje: 0, do_: 0, t: 0 })); hod[1].polje = hod[1].do_ = 1;
+  const IMENA = ['Crveni', 'Plavi', 'Zeleni', 'Žuti'], BOJA = ['#ff4f6d', '#2f9bff', '#3fd16a', '#ffd23f'];
+  const RAZMAK = [[-0.6, -0.5], [0.6, -0.5], [-0.6, 0.5], [0.6, 0.5]];
+  const hod = soba.figure.map(() => ({ polje: 0, do_: 0, t: 0 }));
+  const mjesto = (i, n) => { const p = soba.polja[n].clone(); p.x += RAZMAK[i][0]; p.z += RAZMAK[i][1]; return p; };
+  const postavi = i => soba.figure[i].position.copy(mjesto(i, hod[i].polje));
+  const naRedu = () => { const g = el('hodaj'); g.textContent = '👣 ' + IMENA[na]; g.style.background = BOJA[na]; };
+  const dalje = () => { for (let k = 1; k <= hod.length; k++) { const j = (na + k) % hod.length; if (hod[j].polje < soba.polja.length - 1) { na = j; return; } } };
   let na = 0;
   const igre = {};
   el('hodaj').onclick = () => {
     const h = hod[na]; if (h.do_ > h.polje || buden > 0) return;
-    const f0 = soba.polja[h.polje]; poleti(f0.x, f0.z, kam.aspect < 1 ? 58 : 44);
+    zadnji = na; const f0 = soba.polja[h.polje]; poleti(f0.x, f0.z, kam.aspect < 1 ? 58 : 44);
     h.do_ = h.polje + 1 + Math.floor(Math.random() * 3);
     if (h.do_ >= soba.polja.length) h.do_ = soba.polja.length - 1;
   };
@@ -80,6 +90,8 @@
   };
   el('start').onclick = () => { el('uvod').remove(); Z.pokreni(); };
 
+  naRedu();
+
   const sat = new T.Clock(); let t = 0, faza = 0;
   function okvir() {
     const d = Math.min(sat.getDelta(), 0.05); t += d;
@@ -89,9 +101,9 @@
     buden = Math.max(0, buden - d); budnost = Math.max(0, budnost - d);
     const b = buden > 0 ? Math.min(1, (4.5 - buden) * 4, buden * 1.5) : 0;
     if (buden > 0 && buden < d * 2) {
-      buden = 0; pritisci = 0; Z.napetost = 0; pragBudjenja = 3 + Math.floor(Math.random() * 6);
-      const h = hod[na]; h.polje = h.do_ = 0; soba.figure[na].position.copy(soba.polja[0]);
-      poruka('Figurica se vraća na početak', 2200);
+      buden = 0; sansa = novaDubina();
+      const h = hod[zadnji], uHodu = h.do_ > h.polje; h.polje = h.do_ = 0; h.t = 0; postavi(zadnji); if (uHodu) { dalje(); naRedu(); }
+      poruka(IMENA[zadnji] + ' se vraća na START', 2200);
     }
     tata.trbuh.scale.y = 1 + dah * 0.11 * (1 - b);
     tata.gornji.rotation.x = -b * 0.5; tata.gornji.position.y = b * 1.1;
@@ -109,7 +121,7 @@
       const f = soba.figure[i];
       if (h.do_ > h.polje) {
         h.t += d * 3.2;
-        const a = soba.polja[h.polje], z = soba.polja[h.polje + 1], u = Math.min(1, h.t);
+        const a = mjesto(i, h.polje), z = mjesto(i, h.polje + 1), u = Math.min(1, h.t);
         f.position.lerpVectors(a, z, u); f.position.y += Math.sin(u * Math.PI) * 1.3;
         f.rotation.y = Math.atan2(z.x - a.x, z.z - a.z);
         if (h.t >= 1) {
@@ -117,7 +129,8 @@
           if (h.polje === h.do_) {
             const buka = soba.buke[h.polje];
             if (buka) { igre[h.polje] = 0.001; Z.predmet(buka[0]); poruka('Buka! Pritisni budilnik ' + buka[1] + '×', 2600); }
-            na = 1 - na;
+            if (h.polje === soba.polja.length - 1) poruka(IMENA[i] + ' je na CILJU!', 3500);
+            dalje(); naRedu();
           }
         }
       }

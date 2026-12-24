@@ -11,6 +11,17 @@
     const tp = new T.Mesh(new T.PlaneGeometry(15, 9), new T.MeshToonMaterial({ map: tepih }));
     tp.rotation.x = -Math.PI / 2; tp.position.set(1, 0.03, 3.8); tp.receiveShadow = true; soba.add(tp);
 
+    /* slika sa strelicom prema vratima */
+    const slika = N.platno(256, 256, c => {
+      c.fillStyle = '#fff4d6'; c.fillRect(0, 0, 256, 256);
+      c.fillStyle = '#e63d5a'; c.strokeStyle = '#2a1530'; c.lineWidth = 9; c.lineJoin = 'round'; c.beginPath();
+      [[128, 26], [218, 122], [166, 122], [166, 228], [90, 228], [90, 122], [38, 122]].forEach((p, i) => c[i ? 'lineTo' : 'moveTo'](p[0], p[1]));
+      c.closePath(); c.fill(); c.stroke();
+    });
+    const ok = g(-5.6, -12.5);
+    D(ok, K(3, 3, 0.3, 0.14), 0xffc94d, 0, 4.2, 0.1);
+    const sl = new T.Mesh(new T.PlaneGeometry(2.5, 2.5), new T.MeshBasicMaterial({ map: slika, color: 0xe8e0d0 })); sl.position.set(0, 4.2, 0.27); ok.add(sl);
+
     /* kamin s vatrom i carapama */
     const k = g(1.5, -11.9);
     D(k, K(7.4, 4.4, 1.6, 0.25), 0xc4574a, 0, 2.2, 0);
