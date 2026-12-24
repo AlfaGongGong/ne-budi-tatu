@@ -18,7 +18,7 @@
   scena.add(mj.target);
 
   /* kamera */
-  const cilj = new T.Vector3(14, 0, 31); let kut = 0, dalj = 46, leti = null; const NAGIB = 0.94;
+  const cilj = new T.Vector3(-24, 0, 30); let kut = 0, dalj = 46, leti = null; const NAGIB = 0.94;
   function namjesti() {
     cilj.x = Math.max(G.x0, Math.min(G.x1, cilj.x));
     cilj.z = Math.max(G.z0, Math.min(G.z1, cilj.z));

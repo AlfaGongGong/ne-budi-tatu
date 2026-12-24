@@ -56,6 +56,9 @@
   Z.predmet = ime => {
     if (!Z.ukljucen) return;
     const t = ac.currentTime;
+    if (ime === 'bubanj') [0, 0.16, 0.32, 0.4, 0.48, 0.72].forEach(d => { ton(t + d, 160, 0.14, 'sine', 0.6, null, 70); suskanje(t + d, 0.08, 900, 600, 0.3, 1); });
+    if (ime === 'robot') [60, 72, 64, 76, 67, 79].forEach((n, i) => ton(t + i * 0.11, f(n), 0.09, 'square', 0.14));
+    if (ime === 'patka') [0, 0.35, 0.62].forEach(d => ton(t + d, 700, 0.2, 'sawtooth', 0.3, null, 380));
     if (ime === 'pas') [0, 0.3, 0.75].forEach(d => { ton(t + d, 420, 0.16, 'sawtooth', 0.35, null, 180); suskanje(t + d, 0.14, 700, 500, 0.4, 2); });
     if (ime === 'tv') [72, 76, 79, 76, 72, 67, 72, 84].forEach((n, i) => ton(t + i * 0.13, f(n), 0.12, 'square', 0.12));
     if (ime === 'radio') { suskanje(t, 0.4, 800, 3000, 0.3, 4); [67, 67, 70, 72, 70, 74].forEach((n, i) => ton(t + 0.4 + i * 0.16, f(n), 0.15, 'sawtooth', 0.14)); }

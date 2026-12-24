@@ -7,6 +7,7 @@
     g.lineWidth = 7; g.strokeStyle = '#2a1530'; g.lineJoin = g.lineCap = 'round';
     const elipsa = (x, y, a, b, boja) => { g.beginPath(); g.ellipse(x, y, a, b, 0, 0, 7); g.fillStyle = boja; g.fill(); g.stroke(); };
     const put = (t, boja) => { g.beginPath(); t.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](p[0], p[1])); g.closePath(); g.fillStyle = boja; g.fill(); g.stroke(); };
+    if (N.ikone && N.ikone[ime]) N.ikone[ime](elipsa, put, g);
     if (ime === 'macka') { put([[76, 112], [82, 48], [116, 88]], '#ff9f43'); put([[180, 112], [174, 48], [140, 88]], '#ff9f43'); elipsa(128, 130, 62, 52, '#ff9f43'); elipsa(104, 122, 9, 13, '#2a1530'); elipsa(152, 122, 9, 13, '#2a1530'); elipsa(128, 148, 9, 6, '#ff5f8f'); g.beginPath(); [[-1, 0], [-1, 1], [1, 0], [1, 1]].forEach(([s, k]) => { g.moveTo(128 + s * 24, 152 + k * 8); g.lineTo(128 + s * 82, 142 + k * 24); }); g.stroke(); }
     if (ime === 'kukavica') { put([[70, 108], [186, 108], [180, 204], [76, 204]], '#a9693f'); put([[54, 112], [128, 44], [202, 112]], '#e63d5a'); elipsa(128, 156, 34, 34, '#fff3d6'); g.beginPath(); g.moveTo(128, 134); g.lineTo(128, 156); g.lineTo(146, 164); g.stroke(); elipsa(128, 96, 17, 15, '#ffd23f'); }
     if (ime === 'papagaj') { put([[104, 150], [88, 212], [128, 176]], '#4db3ff'); elipsa(128, 130, 44, 62, '#3fae5a'); elipsa(134, 86, 36, 34, '#ff5d5d'); put([[160, 78], [200, 96], [164, 110]], '#ffd23f'); elipsa(142, 78, 6, 6, '#2a1530'); elipsa(116, 142, 18, 36, '#ffd23f'); }
@@ -22,6 +23,7 @@
     const oko = (kam, x, y, z, r) => D(kam, S(r || 0.1), 0x2a1530, x, y, z, { obrub: 0 });
     D(g, V(1.5, 1.65, 0.2), 0xf3e2c0, 0, 0.1, 0);
     let anim;
+    if (N.predmeti && N.predmeti[ime]) anim = N.predmeti[ime](g, dio, oko);
     if (ime === 'macka') {
       D(dio, S(0.9), 0xff9f43, 0, 0.95, -0.2, { s: [1, 0.95, 1.2] });
       const gl = new T.Group(); gl.position.set(0, 2, 0.45); dio.add(gl);
@@ -124,10 +126,11 @@
   }
 
   /* hodnik (staza) izmedju dvije sobe */
-  function hodnik(kam, x, z) {
-    D(kam, K(5.6, 1, 8, 0.25), 0x8a5a3c, x, -0.55, z, { sjena: false, obrub: 0.1 });
-    D(kam, K(3.8, 0.12, 8.1, 0.05), 0xc0436a, x, -0.02, z, { sjena: false, obrub: 0 });
-    [-2.6, 2.6].forEach(dx => [-3, 0, 3].forEach(dz => { D(kam, V(0.16, 0.2, 1.3), 0x6d3f27, x + dx, 0.6, z + dz); D(kam, S(0.28), 0xffd23f, x + dx, 1.4, z + dz); }));
+  function hodnik(scena, x, z, vodoravno) {
+    const kam = new T.Group(), d = vodoravno ? 4 : 8; kam.position.set(x, 0, z); if (vodoravno) kam.rotation.y = Math.PI / 2; scena.add(kam);
+    D(kam, K(5.6, 1, d, 0.25), 0x8a5a3c, 0, -0.55, 0, { sjena: false, obrub: 0.1 });
+    D(kam, K(3.8, 0.12, d + 0.1, 0.05), 0xc0436a, 0, -0.02, 0, { sjena: false, obrub: 0 });
+    [-2.6, 2.6].forEach(dx => (vodoravno ? [-1.2, 1.2] : [-3, 0, 3]).forEach(dz => { D(kam, V(0.16, 0.2, 1.3), 0x6d3f27, dx, 0.6, dz); D(kam, S(0.28), 0xffd23f, dx, 1.4, dz); }));
   }
 
   /* cijeli put kroz kucu: polja i predmeti u mjerama kuce */
@@ -142,7 +145,7 @@
       const pr = predmet(buka[0]); pr.g.position.set(buka[3], 0, buka[4]); scena.add(pr.g); predmeti[i] = pr;
     };
     N.OBILAZAK.forEach(korak => {
-      if (typeof korak !== 'string') { hodnik(scena, korak[0], korak[1]); dodaj(korak[0], korak[1], Math.PI / 2); return; }
+      if (typeof korak !== 'string') { hodnik(scena, korak[0], korak[1], korak[2]); dodaj(korak[0], korak[1], korak[2] ? 0 : Math.PI / 2); return; }
       const o = N.SOBE[korak];
       const kriva = new T.CatmullRomCurve3(o.put.map(p => new T.Vector3(p[0] + o.x, 0, p[1] + o.z)));
       for (let i = 0; i < o.broj; i++) {
@@ -358,6 +361,7 @@
     const t = soba(scena, 'tata', { gore: -5, pod: ['#a9693f', '#b57446', '#9d603a', '#b06f43'], tapeta: ['#4a4f96', '#545aa6'] });
     namjestaj(t); const dijelovi = tata(t);
     N.boravak(soba(scena, 'boravak', { gore: -10, lijevo: 5, pod: ['#c99560', '#d2a06a', '#bd8a57', '#c6925f'], tapeta: ['#2f7f7a', '#388d87'] }));
+    N.djecija(soba(scena, 'djecija', { desno: 5, pod: ['#d9a86c', '#e3b67a', '#cf9d62', '#dcae72'], tapeta: ['#8a5bb5', '#9a6bc4'] }));
     const p = put(scena, {});
     const figure = [0xff4f6d, 0x2f9bff].map((b, i) => { const f = figurica(b); f.position.copy(p.polja[i]); scena.add(f); return f; });
     return Object.assign(p, { figure, tata: dijelovi, granice: { x0: -36, x1: 36, z0: -20, z1: 46 } });
