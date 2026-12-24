@@ -1,9 +1,16 @@
-/* Put kroz tatinu sobu: polja, boje i buka. Ovo ce kasnije citati i pravila igre. */
+/* Raspored kuce i put. Ovo ce kasnije citati i pravila igre.
+   Kuca: tatina soba u sredini, po dvije prostorije gore i dolje. 16 predmeta: tatina 4, ostale po 3. */
 (function (N) {
-  N.PUT = [[-15.8,7],[-12.5,6.6],[-10,4.5],[-8.5,1],[-8.8,-3.5],[-6,-6.2],[-2.4,-5.4],[-0.6,-2.4],[-0.6,2],[-3,6],[0,9],[5,9],[9.8,6.8],[11,2.4],[10.4,-2],[11.8,-5.8],[13.8,-6.6],[15.8,-6.2]];
   N.BOJE = [0xff5d5d, 0x4db3ff, 0x5fd97a, 0xffd23f, 0xc084fc];
-  /* [indeks polja, predmet, pritisaka na budilnik, strana puta, udaljenost]; strana 0 = zadano mjesto [x,z]; ostala polja su samo boja.
-     Ukupno 16 predmeta: po cetiri u svakoj od cetiri prostorije. */
-  N.BUKA = { 3: ['macka', 2, 1, 3.4], 7: ['kukavica', 1, 0, [-4.3, -9.3]], 12: ['papagaj', 3, -1, 3.6], 16: ['vaza', 2, -1, 3.5] };
-  N.BROJ_POLJA = 20;
+  /* put i predmeti su u mjerama same sobe; predmet: indeks polja u sobi: [ime, pritisaka, [x, z]] */
+  N.SOBE = {
+    boravak: { x: 19, z: 33, broj: 12,
+      put: [[-16.3,5],[-11,7.5],[-5,9],[2,9.2],[8,7],[10.5,2],[7,-1.5],[1,-0.5],[-4.5,-1],[-9,-4],[-10,-8],[-10,-12.4]],
+      buka: { 3: ['pas', 2, [2.5, 4.6]], 6: ['tv', 3, [10, -6.4]], 9: ['radio', 1, [-13.6, -1.4]] } },
+    tata: { x: 0, z: 0, broj: 16,
+      put: [[9,12.4],[10.6,7.6],[7,3.8],[2,3.4],[-1,6.8],[-5,9.4],[-10,8],[-11.2,3.6],[-8,0.6],[-3.6,-0.6],[-1.6,-3.6],[-3.8,-6.6],[-5,-9.4],[-5,-12.4]],
+      buka: { 3: ['vaza', 2, [3.2, 7.3]], 6: ['macka', 2, [-6.2, 4.8]], 9: ['papagaj', 3, [-7.5, -3.8]], 12: ['kukavica', 1, [-0.9, -10.4]] } }
+  };
+  /* redoslijed obilaska; izmedju soba su hodnici s po jednim poljem (mjere kuce) */
+  N.OBILAZAK = ['boravak', [9, 16.6], 'tata', [-5, -16.6]];
 })(window.NBT);

@@ -1,7 +1,7 @@
 /* Tatina soba: centralna prostorija. */
 (function (N) {
   const T = THREE, D = N.dio, K = N.kutija, S = N.kugla, V = N.valjak;
-  const W = 34, H = 26, ZID = 6.5;
+  const W = 34, H = 26, ZID = 6.5, SIRINA_VRATA = 4.4;
 
   function ikona(g, ime) {
     g.lineWidth = 7; g.strokeStyle = '#2a1530'; g.lineJoin = g.lineCap = 'round';
@@ -10,6 +10,9 @@
     if (ime === 'macka') { put([[76, 112], [82, 48], [116, 88]], '#ff9f43'); put([[180, 112], [174, 48], [140, 88]], '#ff9f43'); elipsa(128, 130, 62, 52, '#ff9f43'); elipsa(104, 122, 9, 13, '#2a1530'); elipsa(152, 122, 9, 13, '#2a1530'); elipsa(128, 148, 9, 6, '#ff5f8f'); g.beginPath(); [[-1, 0], [-1, 1], [1, 0], [1, 1]].forEach(([s, k]) => { g.moveTo(128 + s * 24, 152 + k * 8); g.lineTo(128 + s * 82, 142 + k * 24); }); g.stroke(); }
     if (ime === 'kukavica') { put([[70, 108], [186, 108], [180, 204], [76, 204]], '#a9693f'); put([[54, 112], [128, 44], [202, 112]], '#e63d5a'); elipsa(128, 156, 34, 34, '#fff3d6'); g.beginPath(); g.moveTo(128, 134); g.lineTo(128, 156); g.lineTo(146, 164); g.stroke(); elipsa(128, 96, 17, 15, '#ffd23f'); }
     if (ime === 'papagaj') { put([[104, 150], [88, 212], [128, 176]], '#4db3ff'); elipsa(128, 130, 44, 62, '#3fae5a'); elipsa(134, 86, 36, 34, '#ff5d5d'); put([[160, 78], [200, 96], [164, 110]], '#ffd23f'); elipsa(142, 78, 6, 6, '#2a1530'); elipsa(116, 142, 18, 36, '#ffd23f'); }
+    if (ime === 'pas') { elipsa(70, 128, 24, 56, '#7a4a2a'); elipsa(186, 128, 24, 56, '#7a4a2a'); elipsa(128, 122, 60, 60, '#c98a4b'); elipsa(128, 152, 36, 28, '#f3d9ae'); elipsa(106, 108, 9, 12, '#2a1530'); elipsa(150, 108, 9, 12, '#2a1530'); elipsa(128, 140, 14, 10, '#2a1530'); put([[118, 162], [138, 162], [128, 192]], '#ff5f8f'); }
+    if (ime === 'tv') { put([[52, 84], [204, 84], [204, 196], [52, 196]], '#e63d5a'); put([[70, 102], [164, 102], [164, 178], [70, 178]], '#dff6ff'); elipsa(184, 118, 9, 9, '#ffd23f'); elipsa(184, 148, 9, 9, '#ffd23f'); g.beginPath(); g.moveTo(96, 40); g.lineTo(128, 84); g.lineTo(164, 40); g.stroke(); }
+    if (ime === 'radio') { put([[50, 100], [206, 100], [206, 188], [50, 188]], '#ffa23f'); elipsa(96, 144, 28, 28, '#3a3350'); elipsa(170, 126, 11, 11, '#fff3d6'); elipsa(170, 162, 11, 11, '#fff3d6'); g.beginPath(); g.moveTo(150, 100); g.lineTo(196, 46); g.stroke(); }
     if (ime === 'vaza') { put([[104, 56], [152, 56], [144, 90], [182, 140], [160, 200], [96, 200], [74, 140], [112, 90]], '#4db3ff'); g.beginPath(); g.moveTo(130, 92); g.lineTo(114, 126); g.lineTo(140, 148); g.lineTo(122, 190); g.stroke(); }
   }
 
@@ -56,49 +59,104 @@
       [[-0.45, 2.6, 0xff5d5d], [0.1, 2.95, 0xffd23f], [0.55, 2.5, 0xc084fc]].forEach(([x, y, b]) => { D(dio, N.cijev([[0, 1.6, 0], [x * 0.5, 2.1, 0], [x, y, 0]], 0.06), 0x3fae5a, 0, 0, 0, { obrub: 0 }); D(dio, S(0.3), b, x, y, 0); D(dio, S(0.12), 0xfff4d6, x, y, 0.27, { obrub: 0 }); });
       anim = u => { const k = Math.sin(u * Math.PI); dio.rotation.z = Math.sin(u * 22) * 0.6 * k; dio.position.y = 1.58 + Math.abs(Math.sin(u * 22)) * 0.2 * k; };
     }
+    if (ime === 'pas') {
+      D(dio, S(0.85), 0xc98a4b, 0, 0.9, -0.3, { s: [1, 0.95, 1.25] });
+      const gl = new T.Group(); gl.position.set(0, 2, 0.45); dio.add(gl);
+      D(gl, S(0.72), 0xc98a4b, 0, 0, 0); D(gl, S(0.42), 0xf3d9ae, 0, -0.2, 0.55, { s: [1.1, 0.85, 1] }); D(gl, S(0.15), 0x2a1530, 0, -0.02, 0.95, { obrub: 0 });
+      const usi = [-1, 1].map(x => { const u = new T.Group(); u.position.set(x * 0.55, 0.45, 0); gl.add(u); D(u, S(0.34), 0x7a4a2a, x * 0.2, -0.4, 0, { s: [0.65, 1.5, 0.8] }); oko(gl, x * 0.26, 0.18, 0.65, 0.11); return { u, x }; });
+      [-0.55, 0.55].forEach(x => D(dio, S(0.3), 0xf3d9ae, x, 0.35, 0.65));
+      const rp = new T.Group(); rp.position.set(0, 1, -1.3); dio.add(rp); D(rp, N.cijev([[0, 0, 0], [0, 0.6, -0.5], [0, 1.2, -0.4]], 0.17), 0x7a4a2a);
+      anim = u => { const k = Math.sin(u * Math.PI); dio.position.y = Math.abs(Math.sin(u * Math.PI * 3)) * 0.8; gl.rotation.x = -k * 0.4; usi.forEach(a => { a.u.rotation.z = a.x * k * 1.1; }); rp.rotation.z = Math.sin(u * 40) * 0.7 * k; };
+    }
+    if (ime === 'tv') {
+      D(g, K(3.6, 0.9, 1.8, 0.25), 0x8a4b2a, 0, 0.6, 0);
+      dio.position.y = 1.05;
+      D(dio, K(3.2, 2.5, 1.3, 0.45), 0xe63d5a, 0, 1.3, 0);
+      const slika = klaun => N.platno(256, 192, c => {
+        c.fillStyle = klaun ? '#ffd23f' : '#1d2b4f'; c.fillRect(0, 0, 256, 192);
+        if (!klaun) return;
+        const kr = (x, y, r, b) => { c.fillStyle = b; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); };
+        [[62, 70], [50, 110], [194, 70], [206, 110]].forEach(a => kr(a[0], a[1], 28, '#3fae5a'));
+        kr(128, 104, 68, '#fff'); kr(104, 84, 9, '#2a1530'); kr(152, 84, 9, '#2a1530'); kr(128, 108, 19, '#ff3b4f');
+        c.strokeStyle = '#c0143c'; c.lineWidth = 12; c.beginPath(); c.arc(128, 112, 38, 0.3, 2.84); c.stroke();
+      });
+      const tamno = slika(false), klaun = slika(true);
+      const ekran = new T.Mesh(new T.PlaneGeometry(2.5, 1.85), new T.MeshBasicMaterial({ map: tamno })); ekran.position.set(0, 1.35, 0.67); dio.add(ekran);
+      [-0.7, 0.7].forEach(x => { D(dio, V(0.06, 0.06, 1.3), 0xc9d3e6, x * 0.7, 3, 0, { r: [0, 0, -x * 0.7] }); D(dio, S(0.18), 0xffd23f, x * 1.3, 3.5, 0); });
+      anim = u => { const ukljucen = u < 0.98; ekran.material.map = ukljucen ? klaun : tamno; const k = Math.sin(u * Math.PI); dio.rotation.z = Math.sin(u * 30) * 0.06 * k; dio.position.y = 1.05 + Math.abs(Math.sin(u * 18)) * 0.25 * k; };
+    }
+    if (ime === 'radio') {
+      D(g, V(1.2, 1.2, 0.25), 0xb97046, 0, 1.3, 0); D(g, V(0.22, 0.32, 1.2), 0x9a5a36, 0, 0.7, 0);
+      dio.position.y = 1.42;
+      D(dio, K(2.3, 1.5, 0.9, 0.4), 0xffa23f, 0, 0.8, 0);
+      D(dio, V(0.48, 0.48, 0.12), 0x3a3350, -0.5, 0.75, 0.45, { r: [Math.PI / 2, 0, 0] });
+      [1.05, 0.55].forEach(y => D(dio, S(0.17), 0xfff4e6, 0.6, y, 0.48));
+      D(dio, V(0.05, 0.05, 1.5), 0xc9d3e6, 0.8, 2.1, 0, { r: [0, 0, -0.45] });
+      const nt = N.platno(128, 128, c => { c.font = 'bold 110px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 12; c.strokeStyle = '#2a1530'; c.strokeText('\u266B', 64, 68); c.fillStyle = '#ffd23f'; c.fillText('\u266B', 64, 68); });
+      const note = [0, 1, 2].map(() => { const n = new T.Sprite(new T.SpriteMaterial({ map: nt, transparent: true, depthWrite: false })); n.visible = false; g.add(n); return n; });
+      anim = u => { const k = Math.sin(u * Math.PI); dio.scale.set(1 + Math.abs(Math.sin(u * 25)) * 0.2 * k, 1 - Math.abs(Math.sin(u * 25)) * 0.1 * k, 1); note.forEach((n, i) => { const v = (u * 2 + i / 3) % 1; n.visible = u < 0.98; n.position.set((i - 1) * 1.2 + Math.sin(v * 7) * 0.3, 2.8 + v * 2.5, 0); n.scale.set(1.2, 1.2, 1); n.material.opacity = k; }); };
+    }
     return { g, anim };
   }
 
-  function poljaPuta(soba) {
-    const kriva = new T.CatmullRomCurve3(N.PUT.map(p => new T.Vector3(p[0], 0, p[1])));
-    const polja = [], predmeti = {};
-    for (let i = 0; i < N.BROJ_POLJA; i++) {
-      const u = i / (N.BROJ_POLJA - 1), p = kriva.getPointAt(u), t = kriva.getTangentAt(u);
-      const oblik = new T.Shape(), tocke = [];
-      for (let k = 0; k < 9; k++) {
-        const a = k / 9 * Math.PI * 2, r = 0.86 + N.slucaj() * 0.2;
-        tocke.push(new T.Vector2(Math.cos(a) * r, Math.sin(a) * r * 0.82));
-      }
-      oblik.moveTo(tocke[0].x, tocke[0].y);
-      oblik.splineThru(tocke.slice(1).concat(tocke[0]));
-      const geo = new T.ExtrudeGeometry(oblik, { depth: 0.14, bevelEnabled: true, bevelSize: 0.1, bevelThickness: 0.09, bevelSegments: 3 });
-      geo.rotateX(-Math.PI / 2);
-      const kut = Math.atan2(-t.z, t.x), buka = N.BUKA[i];
-      D(soba, geo, 0xfff4d6, p.x, 0.12, p.z, { r: [0, kut, 0], s: [1.75, 0.9, 1.75], obrub: 0.07 });
-      D(soba, geo, N.BOJE[i % N.BOJE.length], p.x, 0.2, p.z, { r: [0, kut, 0], s: [1.42, 1, 1.42], obrub: 0 });
-      if (buka) {
-        const tex = N.platno(256, 256, g => {
-          g.fillStyle = '#fffaf0'; g.beginPath(); g.arc(128, 128, 112, 0, 7); g.fill();
-          g.save(); g.translate(128, 122); g.scale(0.92, 0.92); g.translate(-128, -128); ikona(g, buka[0]); g.restore();
-          g.fillStyle = '#2a1530'; g.beginPath(); g.arc(204, 204, 46, 0, 7); g.fill();
-          g.fillStyle = '#ffe14a'; g.font = 'bold 62px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(buka[1], 204, 207);
-        });
-        const zn = new T.Mesh(new T.PlaneGeometry(2.4, 2.4), new T.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, color: 0xf2ead8 }));
-        zn.rotation.x = -Math.PI / 2; zn.position.set(p.x, 0.47, p.z); soba.add(zn);
-        const pr = predmet(buka[0]);
-        if (buka[2] === 0) pr.g.position.set(buka[3][0], 0, buka[3][1]);
-        else pr.g.position.set(p.x - t.z * buka[2] * buka[3], 0, p.z + t.x * buka[2] * buka[3]);
-        soba.add(pr.g); predmeti[i] = pr;
-      }
-      polja.push(new T.Vector3(p.x, 0.42, p.z));
+  /* jedno polje puta; boja ide redom kroz cijelu kucu */
+  function polje(kam, i, x, z, kut, buka) {
+    const oblik = new T.Shape(), tocke = [];
+    for (let k = 0; k < 9; k++) {
+      const a = k / 9 * Math.PI * 2, r = 0.86 + N.slucaj() * 0.2;
+      tocke.push(new T.Vector2(Math.cos(a) * r, Math.sin(a) * r * 0.82));
     }
-    return { polja, predmeti };
+    oblik.moveTo(tocke[0].x, tocke[0].y);
+    oblik.splineThru(tocke.slice(1).concat(tocke[0]));
+    const geo = new T.ExtrudeGeometry(oblik, { depth: 0.14, bevelEnabled: true, bevelSize: 0.1, bevelThickness: 0.09, bevelSegments: 3 });
+    geo.rotateX(-Math.PI / 2);
+    D(kam, geo, 0xfff4d6, x, 0.12, z, { r: [0, kut, 0], s: [1.75, 0.9, 1.75], obrub: 0.07 });
+    D(kam, geo, N.BOJE[i % N.BOJE.length], x, 0.2, z, { r: [0, kut, 0], s: [1.42, 1, 1.42], obrub: 0 });
+    if (!buka) return;
+    const tex = N.platno(256, 256, g => {
+      g.fillStyle = '#fffaf0'; g.beginPath(); g.arc(128, 128, 112, 0, 7); g.fill();
+      g.save(); g.translate(128, 122); g.scale(0.92, 0.92); g.translate(-128, -128); ikona(g, buka[0]); g.restore();
+      g.fillStyle = '#2a1530'; g.beginPath(); g.arc(204, 204, 46, 0, 7); g.fill();
+      g.fillStyle = '#ffe14a'; g.font = 'bold 62px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(buka[1], 204, 207);
+    });
+    const zn = new T.Mesh(new T.PlaneGeometry(2.4, 2.4), new T.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, color: 0xf2ead8 }));
+    zn.rotation.x = -Math.PI / 2; zn.position.set(x, 0.47, z); kam.add(zn);
   }
 
-  function podIZidovi(soba) {
+  /* hodnik (staza) izmedju dvije sobe */
+  function hodnik(kam, x, z) {
+    D(kam, K(5.6, 1, 8, 0.25), 0x8a5a3c, x, -0.55, z, { sjena: false, obrub: 0.1 });
+    D(kam, K(3.8, 0.12, 8.1, 0.05), 0xc0436a, x, -0.02, z, { sjena: false, obrub: 0 });
+    [-2.6, 2.6].forEach(dx => [-3, 0, 3].forEach(dz => { D(kam, V(0.16, 0.2, 1.3), 0x6d3f27, x + dx, 0.6, z + dz); D(kam, S(0.28), 0xffd23f, x + dx, 1.4, z + dz); }));
+  }
+
+  /* cijeli put kroz kucu: polja i predmeti u mjerama kuce */
+  function put(scena, grupe) {
+    const polja = [], predmeti = {}, buke = {};
+    const dodaj = (x, z, kut, buka) => {
+      const i = polja.length;
+      polje(scena, i, x, z, kut, buka);
+      polja.push(new T.Vector3(x, 0.42, z));
+      if (!buka) return;
+      buke[i] = buka;
+      const pr = predmet(buka[0]); pr.g.position.set(buka[3], 0, buka[4]); scena.add(pr.g); predmeti[i] = pr;
+    };
+    N.OBILAZAK.forEach(korak => {
+      if (typeof korak !== 'string') { hodnik(scena, korak[0], korak[1]); dodaj(korak[0], korak[1], Math.PI / 2); return; }
+      const o = N.SOBE[korak];
+      const kriva = new T.CatmullRomCurve3(o.put.map(p => new T.Vector3(p[0] + o.x, 0, p[1] + o.z)));
+      for (let i = 0; i < o.broj; i++) {
+        const u = i / (o.broj - 1), p = kriva.getPointAt(u), t = kriva.getTangentAt(u), b = o.buka[i];
+        dodaj(p.x, p.z, Math.atan2(-t.z, t.x), b && [b[0], b[1], 0, b[2][0] + o.x, b[2][1] + o.z]);
+      }
+    });
+    return { polja, predmeti, buke };
+  }
+
+  function podIZidovi(soba, stil) {
     const pod = N.platno(512, 512, g => {
       for (let r = 0; r < 8; r++) for (let x = -(r % 3) * 90; x < 512; x += 256) {
-        g.fillStyle = ['#a9693f', '#b57446', '#9d603a', '#b06f43'][Math.floor(N.slucaj() * 4)];
+        g.fillStyle = stil.pod[Math.floor(N.slucaj() * 4)];
         g.fillRect(x, r * 64, 256, 64);
         g.strokeStyle = '#6d3f27'; g.lineWidth = 4; g.strokeRect(x, r * 64, 256, 64);
         g.strokeStyle = 'rgba(80,40,20,.25)'; g.lineWidth = 2; g.beginPath(); g.moveTo(x + 20, r * 64 + 20); g.bezierCurveTo(x + 90, r * 64 + 8, x + 140, r * 64 + 40, x + 230, r * 64 + 24); g.stroke();
@@ -106,8 +164,8 @@
     }, [4, 3]);
     D(soba, new T.BoxGeometry(W, 1, H), N.mat(0xffffff, { map: pod }), 0, -0.5, 0, { obrub: 0.12, sjena: false });
     const tapeta = N.platno(256, 256, g => {
-      g.fillStyle = '#4a4f96'; g.fillRect(0, 0, 256, 256);
-      g.fillStyle = '#545aa6'; g.fillRect(0, 0, 64, 256); g.fillRect(128, 0, 64, 256);
+      g.fillStyle = stil.tapeta[0]; g.fillRect(0, 0, 256, 256);
+      g.fillStyle = stil.tapeta[1]; g.fillRect(0, 0, 64, 256); g.fillRect(128, 0, 64, 256);
       g.fillStyle = '#ffe9a3';
       [[32, 50], [96, 180], [160, 90], [224, 215]].forEach(([x, y]) => { g.beginPath(); for (let i = 0; i < 10; i++) { const a = i / 10 * 7 - 1.57, r = i % 2 ? 6 : 15; g.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } g.fill(); });
     }, [1, 1]);
@@ -118,14 +176,23 @@
       D(soba, K(duz + 0.1, 0.7, 0.95, 0.2), 0xf3e2c0, x, 0.35, z, { r: [0, ry, 0] });
       D(soba, K(duz + 0.2, 0.45, 1, 0.2), 0xf3e2c0, x, ZID, z, { r: [0, ry, 0] });
     };
-    zid(W, 0, -H / 2, 0);
-    /* lijevi i desni zid s vratima na putu */
-    [[-W / 2, 7], [W / 2, -6.2]].forEach(([x, v]) => {
-      const a = v - 2.2, b = v + 2.2;
+    const okvirVrata = 0x8a4b2a;
+    /* zadnji zid, po potrebi s otvorom na mjestu x = stil.gore */
+    if (stil.gore === undefined) zid(W, 0, -H / 2, 0);
+    else {
+      const a = stil.gore - SIRINA_VRATA / 2, b = stil.gore + SIRINA_VRATA / 2;
+      zid(a + W / 2, (-W / 2 + a) / 2, -H / 2, 0); zid(W / 2 - b, (b + W / 2) / 2, -H / 2, 0);
+      [a, b].forEach(x => D(soba, K(0.55, ZID + 0.4, 1.1), okvirVrata, x, ZID / 2, -H / 2));
+      D(soba, K(5, 0.6, 1.1), okvirVrata, stil.gore, ZID, -H / 2);
+    }
+    /* bocni zidovi: broj = vrata na tom z */
+    [[-W / 2, stil.lijevo], [W / 2, stil.desno]].forEach(([x, v]) => {
+      if (v === undefined) return zid(H, x, 0, Math.PI / 2);
+      const a = v - SIRINA_VRATA / 2, b = v + SIRINA_VRATA / 2;
       zid(a + H / 2, x, (-H / 2 + a) / 2, Math.PI / 2);
       zid(H / 2 - b, x, (b + H / 2) / 2, Math.PI / 2);
-      [a, b].forEach(z => D(soba, K(1.1, ZID + 0.4, 0.55), 0x8a4b2a, x, ZID / 2, z));
-      D(soba, K(1.1, 0.6, 5), 0x8a4b2a, x, ZID, v);
+      [a, b].forEach(z => D(soba, K(1.1, ZID + 0.4, 0.55), okvirVrata, x, ZID / 2, z));
+      D(soba, K(1.1, 0.6, 5), okvirVrata, x, ZID, v);
       const kr = new T.Group(); kr.position.set(x + (x < 0 ? 0.3 : -0.3), 0, a + 0.3); kr.rotation.y = x < 0 ? 2.75 : -2.75; soba.add(kr);
       D(kr, K(0.3, 5.6, 3.8, 0.12), 0xc0764a, 0, 2.9, 1.9);
       [4.1, 1.6].forEach(y => D(kr, K(0.45, 1.9, 2.8, 0.15), 0xd48a58, 0, y, 1.9));
@@ -163,7 +230,7 @@
     D(o, K(2.2, 0.9, 1.6, 0.3), 0x4db3ff, -1.2, 6.85, 0); D(o, K(1.5, 0.8, 1.3, 0.3), 0xffd23f, 1.4, 6.8, 0.2);
 
     /* slike na zidu */
-    [[-3.6, 4.6, 0xffb3c1], [15, 4.2, 0xa8e6cf]].forEach(([x, y, b]) => {
+    [[0.2, 4.6, 0xffb3c1], [15, 4.2, 0xa8e6cf]].forEach(([x, y, b]) => {
       const s = g(x, -12.5);
       D(s, K(2.4, 2, 0.3, 0.14), 0xffc94d, 0, y, 0.1); D(s, new T.BoxGeometry(1.9, 1.5, 0.1), b, 0, y, 0.25, { obrub: 0 });
       D(s, S(0.34), 0xffd9b3, 0, y + 0.15, 0.33, { s: [1, 1, 0.3], obrub: 0.04 }); D(s, S(0.55), 0x4a4f96, 0, y - 0.55, 0.3, { s: [1, 0.55, 0.3], obrub: 0 });
@@ -281,11 +348,18 @@
     return g;
   }
 
-  N.tatinaSoba = scena => {
-    const soba = new T.Group(); scena.add(soba);
-    podIZidovi(soba); namjestaj(soba);
-    const { polja, predmeti } = poljaPuta(soba), dijelovi = tata(soba);
-    const figure = [0xff4f6d, 0x2f9bff].map((b, i) => { const f = figurica(b); f.position.copy(polja[i]); soba.add(f); return f; });
-    return { polja, predmeti, figure, tata: dijelovi, sirina: W, dubina: H };
+  const soba = (scena, ime, stil) => {
+    const g = new T.Group(), o = N.SOBE[ime]; g.position.set(o.x, 0, o.z); scena.add(g);
+    podIZidovi(g, stil); return g;
+  };
+  N.alati = { soba, ikona, predmet, W, H };
+
+  N.kuca = scena => {
+    const t = soba(scena, 'tata', { gore: -5, pod: ['#a9693f', '#b57446', '#9d603a', '#b06f43'], tapeta: ['#4a4f96', '#545aa6'] });
+    namjestaj(t); const dijelovi = tata(t);
+    N.boravak(soba(scena, 'boravak', { gore: -10, lijevo: 5, pod: ['#c99560', '#d2a06a', '#bd8a57', '#c6925f'], tapeta: ['#2f7f7a', '#388d87'] }));
+    const p = put(scena, {});
+    const figure = [0xff4f6d, 0x2f9bff].map((b, i) => { const f = figurica(b); f.position.copy(p.polja[i]); scena.add(f); return f; });
+    return Object.assign(p, { figure, tata: dijelovi, granice: { x0: -36, x1: 36, z0: -20, z1: 46 } });
   };
 })(window.NBT);

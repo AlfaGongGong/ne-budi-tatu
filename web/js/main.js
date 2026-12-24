@@ -14,27 +14,31 @@
   scena.add(mj);
   const lampa = new T.PointLight(0xffb45a, 0.95, 24, 1.6); lampa.position.set(8, 6, -8.5); scena.add(lampa);
 
-  const soba = N.tatinaSoba(scena), tata = soba.tata;
+  const soba = N.kuca(scena), tata = soba.tata, G = soba.granice;
+  scena.add(mj.target);
 
   /* kamera */
-  const cilj = new T.Vector3(1, 0, -1); let kut = 0, dalj = 46; const NAGIB = 0.94;
+  const cilj = new T.Vector3(14, 0, 31); let kut = 0, dalj = 46, leti = null; const NAGIB = 0.94;
   function namjesti() {
-    cilj.x = Math.max(-soba.sirina / 2, Math.min(soba.sirina / 2, cilj.x));
-    cilj.z = Math.max(-soba.dubina / 2, Math.min(soba.dubina / 2, cilj.z));
-    dalj = Math.max(16, Math.min(105, dalj)); kut = Math.max(-0.75, Math.min(0.75, kut));
+    cilj.x = Math.max(G.x0, Math.min(G.x1, cilj.x));
+    cilj.z = Math.max(G.z0, Math.min(G.z1, cilj.z));
+    dalj = Math.max(16, Math.min(190, dalj)); kut = Math.max(-0.75, Math.min(0.75, kut));
     kam.position.set(cilj.x + Math.sin(kut) * Math.cos(NAGIB) * dalj, Math.sin(NAGIB) * dalj, cilj.z + Math.cos(kut) * Math.cos(NAGIB) * dalj);
     kam.lookAt(cilj);
+    /* sjene prate pogled */
+    mj.target.position.copy(cilj); mj.position.set(cilj.x + 10, 26, cilj.z + 6);
   }
+  const poleti = (x, z, d) => { leti = { v: new T.Vector3(x, 0, z), d: d || dalj }; };
   function velicina() {
     crtac.setSize(innerWidth, innerHeight, false); kam.aspect = innerWidth / innerHeight; kam.updateProjectionMatrix();
-    dalj = kam.aspect < 1 ? 62 : 46; namjesti();
+    dalj = kam.aspect < 1 ? 62 : 48; namjesti();
   }
   addEventListener('resize', velicina); velicina();
 
   const prsti = new Map(); let razmak = 0, smjer = 0;
   const c = el('platno');
   const par = () => { const [a, b] = [...prsti.values()]; return [Math.hypot(b.x - a.x, b.y - a.y), Math.atan2(b.y - a.y, b.x - a.x)]; };
-  c.addEventListener('pointerdown', e => { c.setPointerCapture(e.pointerId); prsti.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (prsti.size === 2) [razmak, smjer] = par(); });
+  c.addEventListener('pointerdown', e => { leti = null; c.setPointerCapture(e.pointerId); prsti.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (prsti.size === 2) [razmak, smjer] = par(); });
   c.addEventListener('pointermove', e => {
     const p = prsti.get(e.pointerId); if (!p) return;
     const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
@@ -65,9 +69,11 @@
   const igre = {};
   el('hodaj').onclick = () => {
     const h = hod[na]; if (h.do_ > h.polje || buden > 0) return;
+    const f0 = soba.polja[h.polje]; poleti(f0.x, f0.z, kam.aspect < 1 ? 58 : 44);
     h.do_ = h.polje + 1 + Math.floor(Math.random() * 3);
     if (h.do_ >= soba.polja.length) h.do_ = soba.polja.length - 1;
   };
+  el('karta').onclick = () => poleti(0, 16, kam.aspect < 1 ? 190 : 108);
   el('glazba').onclick = e => {
     if (Z.ukljucen) Z.ugasi(); else Z.pokreni();
     e.target.textContent = Z.ukljucen ? '🔊' : '🔇';
@@ -107,15 +113,21 @@
         f.position.lerpVectors(a, z, u); f.position.y += Math.sin(u * Math.PI) * 1.3;
         f.rotation.y = Math.atan2(z.x - a.x, z.z - a.z);
         if (h.t >= 1) {
-          h.t = 0; h.polje++; Z.korak();
+          h.t = 0; h.polje++; Z.korak(); poleti(z.x, z.z);
           if (h.polje === h.do_) {
-            const buka = N.BUKA[h.polje];
+            const buka = soba.buke[h.polje];
             if (buka) { igre[h.polje] = 0.001; Z.predmet(buka[0]); poruka('Buka! Pritisni budilnik ' + buka[1] + '×', 2600); }
             na = 1 - na;
           }
         }
       }
     });
+    if (leti) {
+      const k = Math.min(1, d * 3.5); cilj.lerp(leti.v, k); dalj += (leti.d - dalj) * k; namjesti();
+      if (cilj.distanceTo(leti.v) < 0.1 && Math.abs(dalj - leti.d) < 0.5) leti = null;
+    }
+    N.plamen.forEach((p, i) => { p.scale.y = 1 + Math.sin(t * (9 + i * 2) + i) * 0.22; p.scale.x = 1 + Math.sin(t * 13 + i * 3) * 0.08; });
+    N.kamin.intensity = 0.75 + Math.sin(t * 11) * 0.12 + Math.sin(t * 23) * 0.08;
     Object.keys(igre).forEach(i => {
       igre[i] = Math.min(1, igre[i] + d / 1.6); soba.predmeti[i].anim(igre[i]);
       if (igre[i] >= 1) delete igre[i];
@@ -123,5 +135,5 @@
     crtac.render(scena, kam); requestAnimationFrame(okvir);
   }
   okvir();
-  N.proba = { probudi, predmet: i => { igre[i] = 0.001; }, kamera: (x, z, d) => { cilj.set(x, 0, z); dalj = d; namjesti(); } };
+  N.proba = { polja: soba.polja, buke: soba.buke, probudi, predmet: i => { igre[i] = 0.001; }, kamera: (x, z, d) => { leti = null; cilj.set(x, 0, z); dalj = d; namjesti(); } };
 })(window.NBT);
