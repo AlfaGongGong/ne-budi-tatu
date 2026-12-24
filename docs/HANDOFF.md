@@ -1,5 +1,11 @@
 # HANDOFF — Ne budi tatu (stanje na dan 2026-12-24 02:24)
 
+## PRVO PROCITAJ (stalno, prva stavka svakog handoffa)
+- Folder projekta: `/storage/emulated/0/Download/CLAUDE_HANDOFF_PACKAGE/NE_BUDI_TATU/`. Handoff, live log, tasks i DIJAGNOZA.txt idu SAMO tu. Ostatak CLAUDE_HANDOFF_PACKAGE je Skriptorijev.
+- Prije svake skripte procitati ovaj handoff i raditi po pravilima ispod.
+- Ne pitati za potvrdu: odluciti sam; sto nedostaje, skripta sama trazi.
+- DIJAGNOZA.txt sadrzi sve: ispis skripte, stanje gita, handoff i kod.
+
 <!-- STALNO: POCETAK. Ova stavka se ne mijenja i prenosi se u svaki handoff. -->
 # PRAVILA RADA — P1-P19 + dogovori
 
@@ -10,21 +16,21 @@ Korisnik radi s telefona i ne tipka, ne uređuje kod i ne bira. Zato:
 1. **Jedan korak = jedna kompletna skripta** za lijepljenje. Nikad dijelovi, nikad "otvori i promijeni".
 2. **Odgovor je kratak:** što skripta radi (par rečenica) + što korisnik šalje natrag. Bez dugih objašnjenja, bez pitanja.
 3. **Claude sam procjenjuje, odlučuje i prilagođava se.** Ne pita za potvrdu. Kad nešto nedostaje (ime fajla, putanja), skripta to sama traži (po uzorku, ne po zadanom imenu).
-4. **Dijagnostika unaprijed:** u JEDNOJ skripti skupiti sve što treba za popravak i za sljedeći korak (cijele funkcije, široki rasponi s velikom marginom). Puni ispis ide u `/storage/emulated/0/Download/NE_BUDI_TATU/DIJAGNOZA.txt`, jedan fiksni fajl koji se svaki put prepisuje. Korisnik šalje samo taj fajl.
+4. **Dijagnostika unaprijed:** u JEDNOJ skripti skupiti sve što treba za popravak i za sljedeći korak (cijele funkcije, široki rasponi s velikom marginom). Puni ispis ide u `/storage/emulated/0/Download/CLAUDE_HANDOFF_PACKAGE/NE_BUDI_TATU/DIJAGNOZA.txt`, jedan fiksni fajl koji se svaki put prepisuje. Korisnik šalje samo taj fajl.
 5. **Popravak = skripta s:** repo guardom, git commitom/backupom prije izmjene, `py_compile` + `ast.parse`, testom, commitom, i automatskim rollbackom pri bilo kojem FAIL-u. Idempotentno. Regex/exact zamjene, ne parse/dump (čuvaju se komentari).
-6. **Svaka skripta sama upisuje** live log (dno), handoff (cijeli prepis) i tasks, u `/storage/emulated/0/Download/NE_BUDI_TATU`. Ako upis ne uspije, FAIL je cijela skripta.
-7. **Nikakvih novih fajlova u Downloadu** izvan `/storage/emulated/0/Download/NE_BUDI_TATU`. Sve ostalo (backupi, privremeno) ide u `.logs/`.
+6. **Svaka skripta sama upisuje** live log (dno), handoff (cijeli prepis) i tasks, u `/storage/emulated/0/Download/CLAUDE_HANDOFF_PACKAGE/NE_BUDI_TATU`. Ako upis ne uspije, FAIL je cijela skripta.
+7. **Nikakvih novih fajlova u Downloadu** izvan `/storage/emulated/0/Download/CLAUDE_HANDOFF_PACKAGE/NE_BUDI_TATU`. Sve ostalo (backupi, privremeno) ide u `.logs/`.
 8. **Poštenje o ishodu:** Claude ne tvrdi ishod koji nije vidio u ispisu; piše "nepotvrđeno". Greška se poništava (git), ne krpa.
 9. **Zatvaranje svakog odgovora:** jasno reći koji fajl korisnik šalje natrag (obično DIJAGNOZA.txt).
 
 ## IMPERATIV v11 (važi do kraja razvoja app-a, nadjačava sve ostalo)
 
 - **LOG I HANDOFF NA VRIJEME SU OBAVEZNI.** Claude ih piše sam, bez pitanja, u istoj skripti u kojoj radi izmjenu.
-- Live log (dodaj na dno): `/storage/emulated/0/Download/NE_BUDI_TATU/03_LIVE_LOG.md`
-- Handoff (prepiši cijeli): `/storage/emulated/0/Download/NE_BUDI_TATU/04_HANDOFF.md`
+- Live log (dodaj na dno): `/storage/emulated/0/Download/CLAUDE_HANDOFF_PACKAGE/NE_BUDI_TATU/03_LIVE_LOG.md`
+- Handoff (prepiši cijeli): `/storage/emulated/0/Download/CLAUDE_HANDOFF_PACKAGE/NE_BUDI_TATU/04_HANDOFF.md`
 - Handoff se piše nakon SVAKE skripte koja nešto mijenja ili dijagnosticira, a ne tek na kraju sesije; kvota može puknuti bez upozorenja.
-- Sve ovo živi u `/storage/emulated/0/Download/NE_BUDI_TATU`, ništa od toga ne ide u Download izvan tog foldera. Ako skripta ne uspije upisati log/handoff, to je FAIL cijele skripte.
-- Dijagnostika i izvještaji idu u JEDAN fiksni fajl `/storage/emulated/0/Download/NE_BUDI_TATU/DIJAGNOZA.txt` koji se svaki put prepisuje. Bez novih fajlova.
+- Sve ovo živi u `/storage/emulated/0/Download/CLAUDE_HANDOFF_PACKAGE/NE_BUDI_TATU`, ništa od toga ne ide u Download izvan tog foldera. Ako skripta ne uspije upisati log/handoff, to je FAIL cijele skripte.
+- Dijagnostika i izvještaji idu u JEDAN fiksni fajl `/storage/emulated/0/Download/CLAUDE_HANDOFF_PACKAGE/NE_BUDI_TATU/DIJAGNOZA.txt` koji se svaki put prepisuje. Bez novih fajlova.
 - **PRIORITET: PIPELINE.** Ispravljanje i rebuild već gotovih knjiga se ODGAĐA dok pipeline nije savršen, osim ako je neophodno za ispravak koda.
 
 ## Postulati (P1-P19, iz KONTEKST.md v8)
@@ -64,7 +70,7 @@ echo "Log: $LOG"
 
 Claude samostalno, bez da ga korisnik pita:
 
-Fajl: `/storage/emulated/0/Download/HANDOFF.md`
+Fajl: `/storage/emulated/0/Download/CLAUDE_HANDOFF_PACKAGE/NE_BUDI_TATU/04_HANDOFF.md`
 
 Claude **mora** pisati ovaj fajl:
 
@@ -146,7 +152,7 @@ Korake ne zovemo šiframa (A11c, F03...). Svaki korak u odgovoru ima kratak nazi
 ## Djecija soba
 - f5ba69b: web/js/rooms/djecija.js (bubanj, robot, patka), start igre, vodoravni hodnik do boravka.
 - Naredbe: nbt, nbt venv, nbt status. Svaka popravak skripta nakon commita radi git push.
-- 2026-12-24 02:55:22: folder projekta u Downloadu je NE_BUDI_TATU. CLAUDE_HANDOFF_PACKAGE je Skriptorijev, ne pisati u njega.
+- 2026-12-24 02:55:22: folder projekta je /storage/emulated/0/Download/CLAUDE_HANDOFF_PACKAGE/NE_BUDI_TATU. CLAUDE_HANDOFF_PACKAGE je Skriptorijev, ne pisati u njega.
 
 ## Sljedeci korak
 Primjedbe na djeciju sobu, zatim dvije gornje sobe (kuhinja s frizider gore desno = cilj), pa vrtuljak i 16 kartica.
