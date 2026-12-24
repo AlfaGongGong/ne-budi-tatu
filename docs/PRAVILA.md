@@ -7,21 +7,21 @@ Korisnik radi s telefona i ne tipka, ne uređuje kod i ne bira. Zato:
 1. **Jedan korak = jedna kompletna skripta** za lijepljenje. Nikad dijelovi, nikad "otvori i promijeni".
 2. **Odgovor je kratak:** što skripta radi (par rečenica) + što korisnik šalje natrag. Bez dugih objašnjenja, bez pitanja.
 3. **Claude sam procjenjuje, odlučuje i prilagođava se.** Ne pita za potvrdu. Kad nešto nedostaje (ime fajla, putanja), skripta to sama traži (po uzorku, ne po zadanom imenu).
-4. **Dijagnostika unaprijed:** u JEDNOJ skripti skupiti sve što treba za popravak i za sljedeći korak (cijele funkcije, široki rasponi s velikom marginom). Puni ispis ide u `/storage/emulated/0/Download/CLAUDE_HANDOFF_PACKAGE/DIJAGNOZA.txt`, jedan fiksni fajl koji se svaki put prepisuje. Korisnik šalje samo taj fajl.
+4. **Dijagnostika unaprijed:** u JEDNOJ skripti skupiti sve što treba za popravak i za sljedeći korak (cijele funkcije, široki rasponi s velikom marginom). Puni ispis ide u `/storage/emulated/0/Download/NE_BUDI_TATU/DIJAGNOZA.txt`, jedan fiksni fajl koji se svaki put prepisuje. Korisnik šalje samo taj fajl.
 5. **Popravak = skripta s:** repo guardom, git commitom/backupom prije izmjene, `py_compile` + `ast.parse`, testom, commitom, i automatskim rollbackom pri bilo kojem FAIL-u. Idempotentno. Regex/exact zamjene, ne parse/dump (čuvaju se komentari).
-6. **Svaka skripta sama upisuje** live log (dno), handoff (cijeli prepis) i tasks, u `/storage/emulated/0/Download/CLAUDE_HANDOFF_PACKAGE`. Ako upis ne uspije, FAIL je cijela skripta.
-7. **Nikakvih novih fajlova u Downloadu** izvan `/storage/emulated/0/Download/CLAUDE_HANDOFF_PACKAGE`. Sve ostalo (backupi, privremeno) ide u `.logs/`.
+6. **Svaka skripta sama upisuje** live log (dno), handoff (cijeli prepis) i tasks, u `/storage/emulated/0/Download/NE_BUDI_TATU`. Ako upis ne uspije, FAIL je cijela skripta.
+7. **Nikakvih novih fajlova u Downloadu** izvan `/storage/emulated/0/Download/NE_BUDI_TATU`. Sve ostalo (backupi, privremeno) ide u `.logs/`.
 8. **Poštenje o ishodu:** Claude ne tvrdi ishod koji nije vidio u ispisu; piše "nepotvrđeno". Greška se poništava (git), ne krpa.
 9. **Zatvaranje svakog odgovora:** jasno reći koji fajl korisnik šalje natrag (obično DIJAGNOZA.txt).
 
 ## IMPERATIV v11 (važi do kraja razvoja app-a, nadjačava sve ostalo)
 
 - **LOG I HANDOFF NA VRIJEME SU OBAVEZNI.** Claude ih piše sam, bez pitanja, u istoj skripti u kojoj radi izmjenu.
-- Live log (dodaj na dno): `/storage/emulated/0/Download/CLAUDE_HANDOFF_PACKAGE/03_LIVE_LOG.md`
-- Handoff (prepiši cijeli): `/storage/emulated/0/Download/CLAUDE_HANDOFF_PACKAGE/04_HANDOFF.md`
+- Live log (dodaj na dno): `/storage/emulated/0/Download/NE_BUDI_TATU/03_LIVE_LOG.md`
+- Handoff (prepiši cijeli): `/storage/emulated/0/Download/NE_BUDI_TATU/04_HANDOFF.md`
 - Handoff se piše nakon SVAKE skripte koja nešto mijenja ili dijagnosticira, a ne tek na kraju sesije; kvota može puknuti bez upozorenja.
-- Sve ovo živi u `/storage/emulated/0/Download/CLAUDE_HANDOFF_PACKAGE`, ništa od toga ne ide u Download izvan tog foldera. Ako skripta ne uspije upisati log/handoff, to je FAIL cijele skripte.
-- Dijagnostika i izvještaji idu u JEDAN fiksni fajl `/storage/emulated/0/Download/CLAUDE_HANDOFF_PACKAGE/DIJAGNOZA.txt` koji se svaki put prepisuje. Bez novih fajlova.
+- Sve ovo živi u `/storage/emulated/0/Download/NE_BUDI_TATU`, ništa od toga ne ide u Download izvan tog foldera. Ako skripta ne uspije upisati log/handoff, to je FAIL cijele skripte.
+- Dijagnostika i izvještaji idu u JEDAN fiksni fajl `/storage/emulated/0/Download/NE_BUDI_TATU/DIJAGNOZA.txt` koji se svaki put prepisuje. Bez novih fajlova.
 - **PRIORITET: PIPELINE.** Ispravljanje i rebuild već gotovih knjiga se ODGAĐA dok pipeline nije savršen, osim ako je neophodno za ispravak koda.
 
 ## Postulati (P1-P19, iz KONTEKST.md v8)
@@ -45,7 +45,7 @@ Korisnik radi s telefona i ne tipka, ne uređuje kod i ne bira. Zato:
 ~~~bash
 clear
 cd /root/[naziv_foldera] || exit 1
-[ "$(git rev-parse --show-toplevel 2>/dev/null)" = "/root/skriptorij" ] || { echo "STOP"; exit 1; }
+[ "$(git rev-parse --show-toplevel 2>/dev/null)" = "/root/nebudi_tatu" ] || { echo "STOP"; exit 1; }
 mkdir -p .logs
 TS=$(date +%Y%m%d_%H%M%S)
 LOG=".logs/ime_$TS.log"
