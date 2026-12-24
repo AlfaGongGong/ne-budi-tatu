@@ -147,7 +147,7 @@
   }
   function stigao(i, h) {
     const buka = soba.buke[h.polje];
-    if (h.polje === soba.polja.length - 1) poruka(IMENA[i] + ' je na CILJU!', 3500, true);
+    if (h.polje === soba.polja.length - 1) { N.frizider.rotation.y = -1.9; poruka(IMENA[i] + ' je na CILJU!', 3500, true); }
     if (!buka) { stanje = 'predah'; kasnije(0.9, krajPoteza); return dugmad(); }
     stanje = 'priprema'; igre[h.polje] = 0.001; Z.predmet(buka[0]); poruka('BUKA!', 1400, true); trzaj = 0.3; dugmad();
     kasnije(1.7, () => {
@@ -163,7 +163,7 @@
     h.do_ = Math.min(soba.polja.length - 1, h.polje + 1 + Math.floor(Math.random() * 3));
     dugmad();
   };
-  el('karta').onclick = () => { if (!N.zakljucano) poleti(0, 16, kam.aspect < 1 ? 190 : 108); };
+  el('karta').onclick = () => { if (!N.zakljucano) poleti(0, 0, kam.aspect < 1 ? 190 : 108); };
   el('glazba').onclick = ev => {
     if (Z.ukljucen) Z.ugasi(); else Z.pokreni();
     ev.target.textContent = Z.ukljucen ? '🔊' : '🔇';

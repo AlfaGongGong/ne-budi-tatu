@@ -56,6 +56,12 @@
   Z.predmet = ime => {
     if (!Z.ukljucen) return;
     const t = ac.currentTime;
+    if (ime === 'vlak') { [0, 0.5].forEach(d => { ton(t + d, 620, 0.4, 'triangle', 0.35); ton(t + d, 780, 0.4, 'triangle', 0.25); }); for (let i = 0; i < 8; i++) suskanje(t + 0.9 + i * 0.12, 0.08, 1200, 700, 0.3, 1); }
+    if (ime === 'gitara') [52, 59, 64, 68, 71, 76].forEach((n, i) => ton(t + i * 0.06, f(n), 1, 'sawtooth', 0.11));
+    if (ime === 'lonci') [0, 0.14, 0.3, 0.52, 0.8].forEach((d, i) => { ton(t + d, 520 + i * 130, 0.35, 'square', 0.14); ton(t + d, 1370 + i * 90, 0.3, 'triangle', 0.2); suskanje(t + d, 0.1, 3000, 2000, 0.4, 1); });
+    if (ime === 'mikser') { ton(t, 90, 1.4, 'sawtooth', 0.3, null, 420); suskanje(t, 1.4, 600, 3200, 0.45, 2); }
+    if (ime === 'cajnik') { ton(t, 900, 1.3, 'sine', 0.25, null, 2300); suskanje(t, 1.3, 2500, 5000, 0.2, 6); }
+    if (ime === 'toster') { ton(t, 200, 0.12, 'square', 0.35, null, 700); ton(t + 0.13, 2100, 0.7, 'sine', 0.3); }
     if (ime === 'bubanj') [0, 0.16, 0.32, 0.4, 0.48, 0.72].forEach(d => { ton(t + d, 160, 0.14, 'sine', 0.6, null, 70); suskanje(t + d, 0.08, 900, 600, 0.3, 1); });
     if (ime === 'robot') [60, 72, 64, 76, 67, 79].forEach((n, i) => ton(t + i * 0.11, f(n), 0.09, 'square', 0.14));
     if (ime === 'patka') [0, 0.35, 0.62].forEach(d => ton(t + d, 700, 0.2, 'sawtooth', 0.3, null, 380));

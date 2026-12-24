@@ -164,7 +164,7 @@
       c.fillStyle = '#2a1530'; c.font = 'bold 88px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(tekst, 192, 82);
     });
     const s = new T.Sprite(new T.SpriteMaterial({ map: tex, depthTest: false }));
-    s.position.set(p.x, 5, p.z); s.scale.set(5.4, 2.25, 1); s.renderOrder = 5; scena.add(s);
+    s.position.set(p.x, tekst === 'CILJ' ? 9 : 5, p.z); s.scale.set(5.4, 2.25, 1); s.renderOrder = 5; scena.add(s);
   }
 
   /* cijeli put kroz kucu: polja i predmeti u mjerama kuce */
@@ -189,10 +189,11 @@
       s.forEach((m, j) => {
         lista.push(m);
         if (j === s.length - 1) return;
-        const n = 1 + Math.floor(Math.random() * 2);
+        const n = s[j + 1][0] - m[0] < 0.17 ? 0 : 1 + Math.floor(Math.random() * 2);
         for (let k = 1; k <= n; k++) lista.push([m[0] + (s[j + 1][0] - m[0]) * k / (n + 1)]);
       });
-      lista.push([(s[s.length - 1][0] + 1) / 2]);
+      if (s[s.length - 1][0] < 0.9) lista.push([(s[s.length - 1][0] + 1) / 2]);
+      if (rb === N.OBILAZAK.length - 1) lista.push([1]);
       lista.forEach(([u, b]) => {
         const p = kriva.getPointAt(u), t = kriva.getTangentAt(u);
         dodaj(p.x, p.z, Math.atan2(-t.z, t.x), b && [b[0], b[1], 0, b[2][0] + o.x, b[2][1] + o.z]);
@@ -410,8 +411,9 @@
     namjestaj(t); const dijelovi = tata(t);
     N.boravak(soba(scena, 'boravak', { gore: -10, lijevo: 5, pod: ['#c99560', '#d2a06a', '#bd8a57', '#c6925f'], tapeta: ['#2f7f7a', '#388d87'] }));
     N.djecija(soba(scena, 'djecija', { desno: 5, pod: ['#d9a86c', '#e3b67a', '#cf9d62', '#dcae72'], tapeta: ['#8a5bb5', '#9a6bc4'] }));
+    N.kuhinja(soba(scena, 'kuhinja', { pod: ['#e9e2d0', '#7fb8b0', '#dcd4c0', '#8cc4bb'], tapeta: ['#d9803f', '#e28f4d'] }));
     const p = put(scena, {});
     const figure = [0xff4f6d, 0x2f9bff, 0x3fd16a, 0xffd23f].map((b, i) => { const f = figurica(b); f.scale.setScalar(0.8); f.position.copy(p.polja[0]); f.position.x += i % 2 ? 0.6 : -0.6; f.position.z += i < 2 ? -0.5 : 0.5; scena.add(f); return f; });
-    return Object.assign(p, { figure, tata: dijelovi, granice: { x0: -36, x1: 36, z0: -20, z1: 46 } });
+    return Object.assign(p, { figure, tata: dijelovi, granice: { x0: -36, x1: 36, z0: -44, z1: 46 } });
   };
 })(window.NBT);
