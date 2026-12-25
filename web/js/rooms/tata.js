@@ -121,7 +121,7 @@
       g.fillStyle = '#2a1530'; g.beginPath(); g.arc(204, 204, 46, 0, 7); g.fill();
       g.fillStyle = '#ffe14a'; g.font = 'bold 62px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(buka[1], 204, 207);
     });
-    const zn = new T.Mesh(new T.PlaneGeometry(2.4, 2.4), new T.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, color: 0xf2ead8 }));
+    const zn = new T.Mesh(new T.PlaneGeometry(1.7, 1.7), new T.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, color: 0xf2ead8 }));
     zn.rotation.x = -Math.PI / 2; zn.position.set(x, 0.47, z); kam.add(zn);
   }
 

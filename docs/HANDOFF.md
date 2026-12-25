@@ -160,9 +160,4 @@ Korake ne zovemo šiframa (A11c, F03...). Svaki korak u odgovoru ima kratak nazi
 - Na ploci nista ne dodavati ni oduzimati.
 
 ## Sljedeci korak
-Vrtuljak i kartice. NE GRADITI dok korisnik ne potvrdi zamisao:
-- dugme Korak postaje Zavrti; kotac je preko ekrana i nestaje
-- 5 boja: figura ide na prvo sljedece polje te boje, inace na cilj
-- 6. polje kotaca je kartica: 16 slicica predmeta, spil nije na ploci
-- predmet ispred: figura ide do njega; iza: ostaje, buka i budilnik s mjesta
-- slicice na poljima malo smanjiti da se vidi boja
+Isprobati kartice, kotac (crno = preskok kruga) i povlacenje figure na telefonu. Kartice su otvorene i na vise ekrana. Nicija kartica je sigurna.
