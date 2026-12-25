@@ -156,9 +156,9 @@
     }
     if (!karte[i].length) return buci(buka, h);
     stanje = 'karta'; dugmad();
-    prozor(IMENA[vl] + ', koju karticu tražiš?', karte[i].map(k => [SLIKE[k], () => {
+    biraj(IMENA[vl] + ', koju karticu tražiš?', karte[i], k => {
       karte[i].splice(karte[i].indexOf(k), 1); karte[vl].push(k); buci(buka, h);
-    }]));
+    });
   }
   function buci(buka, h) {
     stanje = 'priprema'; igre[h.polje] = 0.001; Z.predmet(buka[0]); poruka('BUKA!', 1400, true); trzaj = 0.3; dugmad();
@@ -183,7 +183,7 @@
   };
   const spil = document.createElement('button'); spil.id = 'spil'; spil.textContent = '🃏'; document.body.appendChild(spil);
   const boja = sloj('boja');
-  spil.onclick = () => prozor(igraci.map(i => IMENA[i] + ': ' + (karte[i].map(k => SLIKE[k]).join(' ') || '-')).join('<br>'), [['✔', () => {}]]);
+  spil.onclick = () => pregled();
   const podijeli = () => {
     const sve = Object.values(N.SOBE).flatMap(o => Object.values(o.buka).map(x => x[0]));
     for (let i = sve.length - 1; i > 0; i--) { const j = Math.floor(slucajno() * (i + 1)); [sve[i], sve[j]] = [sve[j], sve[i]]; }
@@ -202,6 +202,100 @@
     };
   };
   document.addEventListener('click', e => { if (e.target.closest('#start')) izbor(); }, true);
+  /* NBT-KARTE2: velike kartice u donjoj ploci (tabla ostaje vidljiva) i isticanje figure */
+  const KARTICE = {
+    bubanj: ['Bubanj', 0], robot: ['Robot', 0], patka: ['Patkica', 0], vlak: ['Vlakić', 0],
+    pas: ['Pas', 1], tv: ['Televizor', 1], radio: ['Radio', 1], gitara: ['Gitara', 1],
+    lonci: ['Lonci', 2], mikser: ['Mikser', 2], cajnik: ['Čajnik', 2], toster: ['Toster', 2],
+    vaza: ['Vaza', 3], macka: ['Mačka', 3], papagaj: ['Papagaj', 3], kukavica: ['Kukavica', 3]
+  };
+  const SOBE_K = [['Dječja soba', '#2f9bff'], ['Boravak', '#3fb865'], ['Kuhinja', '#ff8a2b'], ['Tatina soba', '#a45ee5']];
+  const stil2 = document.createElement('style');
+  stil2.textContent = `
+  #ploca{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#1d1a4af2;border-top:4px solid #ffd23f;border-radius:22px 22px 0 0;padding:8px 8px calc(12px + env(safe-area-inset-bottom,0px));color:#fff4d6;text-align:center}
+  #ploca .glava{display:flex;align-items:center;gap:8px;justify-content:space-between;font-weight:bold;font-size:17px}
+  #ploca .glava button{font-size:14px;padding:6px 10px}
+  #ploca .tijelo{max-height:46vh;overflow-y:auto}
+  #ploca.skupljeno .tijelo{display:none}
+  #ploca .red{display:flex;gap:12px;overflow-x:auto;padding:10px 4px 14px}
+  #ploca .red>:first-child{margin-left:auto}
+  #ploca .red>:last-child{margin-right:auto}
+  .kk{flex:0 0 auto;width:132px;height:192px;padding:6px;border:3px solid #2a1530;border-radius:18px;box-shadow:0 6px 0 #2a1530,0 0 0 2px #fff4d6 inset;background:var(--b);display:flex;flex-direction:column;align-items:center;gap:6px;color:#2a1530;font-weight:bold}
+  .kk .soba{font-size:12px;color:#fff;text-shadow:0 1px 2px #2a1530;white-space:nowrap}
+  .kk .lice{flex:1;align-self:stretch;position:relative;border-radius:12px;background:#fff4d6;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .kk .lice:before{content:'';position:absolute;inset:-50%;background:repeating-conic-gradient(var(--b) 0 12deg,transparent 12deg 30deg);opacity:.2}
+  .kk .slika{position:relative;font-size:60px;width:92px;height:92px;line-height:92px;border-radius:50%;background:#fff;border:4px solid var(--b)}
+  .kk .kut{position:absolute;font-size:15px}
+  .kk .ime{font:18px 'Luckiest Guy','Baloo 2',cursive;background:#fff4d6;border:2px solid #2a1530;border-radius:10px;padding:3px 0;align-self:stretch}
+  .kk.mala{width:86px;height:128px;padding:4px;border-radius:12px;gap:3px}
+  .kk.mala .soba,.kk.mala .kut{display:none}
+  .kk.mala .slika{font-size:36px;width:58px;height:58px;line-height:58px}
+  .kk.mala .ime{font-size:12px}`;
+  document.head.appendChild(stil2);
+  const kartica = (k, mala) => {
+    const [ime, s] = KARTICE[k] || [k, 0], b = document.createElement('button');
+    b.className = 'kk' + (mala ? ' mala' : ''); b.style.setProperty('--b', SOBE_K[s][1]);
+    b.innerHTML = '<span class="soba">' + SOBE_K[s][0] + '</span><span class="lice"><span class="kut" style="left:5px;top:4px">⭐</span><span class="slika">' + SLIKE[k] + '</span><span class="kut" style="right:5px;bottom:4px">💤</span></span><span class="ime">' + ime + '</span>';
+    return b;
+  };
+  let ploca = null, biranje = false;
+  const zatvori = () => { if (ploca) ploca.remove(); ploca = null; biranje = false; el('traka').style.display = ''; };
+  const otvori = (naslov, moze) => {
+    zatvori();
+    ploca = document.createElement('div'); ploca.id = 'ploca';
+    ploca.innerHTML = '<div class="glava"><span></span><span><button>👀 Tabla</button></span></div><div class="tijelo"></div>';
+    ploca.querySelector('.glava span').textContent = naslov;
+    const gumbi = ploca.querySelector('.glava span:last-child'), sakrij = gumbi.firstChild;
+    sakrij.onclick = () => { sakrij.textContent = ploca.classList.toggle('skupljeno') ? '🃏 Kartice' : '👀 Tabla'; };
+    if (moze) { const x = document.createElement('button'); x.textContent = '✔'; x.onclick = zatvori; gumbi.appendChild(x); }
+    el('traka').style.display = 'none'; document.body.appendChild(ploca);
+    return ploca.querySelector('.tijelo');
+  };
+  const biraj = (naslov, popis, odabrano) => {
+    const red = document.createElement('div'); red.className = 'red';
+    otvori(naslov, false).appendChild(red); biranje = true;
+    popis.forEach(k => { const b = kartica(k); b.onclick = () => { zatvori(); odabrano(k); }; red.appendChild(b); });
+  };
+  const pregled = () => {
+    if (biranje) return;
+    const tijelo = otvori('Kartice igrača', true);
+    igraci.forEach(i => {
+      const h = document.createElement('div'), red = document.createElement('div');
+      h.textContent = IMENA[i]; h.style.cssText = 'font-weight:bold;margin-top:8px;color:' + BOJA[i]; red.className = 'red';
+      karte[i].forEach(k => red.appendChild(kartica(k, true)));
+      if (!karte[i].length) red.textContent = '-';
+      tijelo.append(h, red);
+    });
+  };
+
+  /* figura na redu: veca i puna, ostale prozirne; svaka figura dobije svoje materijale */
+  const materijali = f => { const m = []; f.traverse(o => { if (o.material) m.push(...[].concat(o.material)); }); return m; };
+  soba.figure.forEach(f => {
+    f.userData.mjera = f.scale.clone();
+    f.traverse(o => {
+      if (!o.material) return;
+      o.material = Array.isArray(o.material) ? o.material.map(m => m.clone()) : o.material.clone();
+      o.userData.sjena = o.castShadow;
+    });
+    materijali(f).forEach(m => { m.userData = { p: m.transparent, o: m.opacity, d: m.depthWrite }; });
+  });
+  let istaknut = -1;
+  const istakni = (i, t) => {
+    if (i !== istaknut) {
+      istaknut = i;
+      soba.figure.forEach((f, j) => {
+        const blijeda = i >= 0 && j !== i;
+        f.scale.copy(f.userData.mjera);
+        materijali(f).forEach(m => {
+          const u = m.userData;
+          m.transparent = blijeda || u.p; m.opacity = blijeda ? u.o * 0.22 : u.o; m.depthWrite = blijeda ? false : u.d; m.needsUpdate = true;
+        });
+        f.traverse(o => { if (o.material) o.castShadow = !blijeda && o.userData.sjena; });
+      });
+    }
+    if (i >= 0) soba.figure[i].scale.copy(soba.figure[i].userData.mjera).multiplyScalar(1.7 + Math.sin(t * 6) * 0.08);
+  };
+
   el('hodaj').onclick = () => {
     if (stanje !== 'mir') return;
     stanje = 'kotac'; dugmad();
@@ -223,7 +317,7 @@
   const uhvati = e => {
     if (stanje !== 'vuci' || vuca) return false;
     const v = soba.figure[na].position.clone(); v.y += 0.8; v.project(kam);
-    if (Math.hypot((v.x + 1) / 2 * innerWidth - e.clientX, (1 - v.y) / 2 * innerHeight - e.clientY) > 70) return false;
+    if (Math.hypot((v.x + 1) / 2 * innerWidth - e.clientX, (1 - v.y) / 2 * innerHeight - e.clientY) > 110) return false;
     leti = null; c.setPointerCapture(e.pointerId); vuca = { id: e.pointerId, x: e.clientX, y: e.clientY }; return true;
   };
   const vuciTik = d => {
@@ -318,6 +412,7 @@
       poleti(f.position.x, f.position.z, blizu());
       if (u >= 1) { let_ = null; f.rotation.y = 0; Z.korak(); kasnije(1, krajPoteza); }
     }
+    istakni(stanje === 'vuci' ? na : -1, t);
     vuciTik(d);
     if (leti) {
       const k = Math.min(1, d * 3.5); cilj.lerp(leti.v, k); dalj += (leti.d - dalj) * k; namjesti();
