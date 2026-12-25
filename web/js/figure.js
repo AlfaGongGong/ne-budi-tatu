@@ -1,0 +1,164 @@
+/* Figurice: 4 obicne (djeca u pidzami) i 3 osobne (Dani, Ira, Jasa). Lice gleda prema +z. */
+(function (N) {
+  const T = THREE, PI = Math.PI;
+  const mat = (boja, o) => new T.MeshStandardMaterial(Object.assign({ color: boja, roughness: 0.75 }, o || {}));
+  const stavi = (g, geo, boja, x, y, z, o) => {
+    const m = new T.Mesh(geo, typeof boja === 'object' ? boja : mat(boja, o));
+    m.position.set(x, y, z); m.castShadow = true; g.add(m); return m;
+  };
+  const kugla = (g, r, b, x, y, z, o) => stavi(g, new T.SphereGeometry(r, 20, 16), b, x, y, z, o);
+  const kocka = (g, w, h, d, b, x, y, z, o) => stavi(g, new T.BoxGeometry(w, h, d), b, x, y, z, o);
+  const valjak = (g, r1, r2, h, b, x, y, z, o) => stavi(g, new T.CylinderGeometry(r1, r2, h, 18), b, x, y, z, o);
+  const prsten = (g, r, c, b, x, y, z, o, luk) => stavi(g, new T.TorusGeometry(r, c, 8, 28, luk || PI * 2), b, x, y, z, o);
+  const platno = (w, h, crtaj) => { const c = document.createElement('canvas'); c.width = w; c.height = h; crtaj(c.getContext('2d')); return new T.CanvasTexture(c); };
+  const KOZA = 0xffd3ae, TAMNA = 0x22182b, METAL = { metalness: 0.8, roughness: 0.3 };
+
+  /* zajednicko tijelo: postolje, noge, cipele, trup, ruke, glava s licem */
+  function tijelo(o) {
+    const g = new T.Group();
+    valjak(g, 0.82, 0.92, 0.18, o.postolje, 0, 0.09, 0);
+    prsten(g, 0.84, 0.05, 0xfff4d6, 0, 0.18, 0).rotation.x = PI / 2;
+    [-1, 1].forEach(d => {
+      valjak(g, o.nogavica || 0.17, o.nogavica || 0.15, 0.75, o.hlace, d * 0.24, 0.62, 0);
+      kocka(g, 0.36, o.cizma || 0.22, 0.52, o.cipele, d * 0.25, 0.18 + (o.cizma || 0.22) / 2, 0.08);
+      if (o.djon) kocka(g, 0.4, 0.08, 0.56, o.djon, d * 0.25, 0.21, 0.08);
+      const ruka = new T.Group(); ruka.position.set(d * (o.sirina + 0.1), 1.72, 0); ruka.rotation.z = d * 0.28; g.add(ruka);
+      valjak(ruka, 0.14, 0.12, 0.7, o.rukav || o.gornji, 0, -0.33, 0);
+      kugla(ruka, 0.13, KOZA, 0, -0.74, 0);
+    });
+    valjak(g, o.sirina * 0.8, o.sirina, 0.9, o.gornji, 0, 1.4, 0);
+    kugla(g, o.sirina * 0.8, o.gornji, 0, 1.83, 0).scale.y = 0.45;
+    kugla(g, 0.6, KOZA, 0, 2.55, 0);
+    [-1, 1].forEach(d => {
+      kugla(g, 0.1, TAMNA, d * 0.21, 2.6, 0.54);
+      kugla(g, 0.032, 0xffffff, d * 0.21 + 0.035, 2.64, 0.63);
+      kugla(g, 0.09, 0xff8f8f, d * 0.36, 2.42, 0.46).scale.z = 0.35;
+      kugla(g, 0.12, KOZA, d * 0.59, 2.52, 0);
+    });
+    kugla(g, 0.07, 0xf5b794, 0, 2.47, 0.6);
+    prsten(g, 0.14, 0.028, 0x8c2f3f, 0, 2.36, 0.56, null, PI).rotation.z = PI;
+    return g;
+  }
+  const kosa = (g, boja, sirina) => {
+    const k = stavi(g, new T.SphereGeometry(0.65, 24, 16, 0, PI * 2, 0, PI * 0.5), boja, 0, 2.6, -0.04); k.rotation.x = -0.32;
+    kugla(g, 0.55, boja, 0, 2.5, -0.17).scale.x = sirina || 1;
+  };
+
+  /* obicne: pidzama, spavacka kapa i po jedna igracka */
+  function obicna(b, n) {
+    const g = tijelo({ postolje: b, hlace: b, gornji: b, cipele: 0xfff4d6, sirina: 0.46 });
+    kosa(g, [0x7a4a24, 0x2e1d14, 0xd99a3d, 0xa8442a][n]);
+    const kapa = new T.Group(); kapa.position.set(0, 3.02, -0.06); kapa.rotation.z = n % 2 ? 0.5 : -0.5; g.add(kapa);
+    valjak(kapa, 0.03, 0.48, 0.8, b, 0, 0.3, 0); kugla(kapa, 0.16, 0xfff4d6, 0, 0.74, 0);
+    prsten(kapa, 0.48, 0.09, 0xfff4d6, 0, -0.08, 0).rotation.x = PI / 2;
+    [0, 1, 2].forEach(i => kugla(g, 0.055, 0xfff4d6, 0, 1.7 - i * 0.24, 0.39 + i * 0.03));
+    if (n === 0) { kugla(g, 0.22, 0xb5793f, 0.62, 1.12, 0.34); kugla(g, 0.17, 0xb5793f, 0.62, 1.43, 0.34); [-1, 1].forEach(d => kugla(g, 0.07, 0x8a5528, 0.62 + d * 0.13, 1.57, 0.34)); }
+    if (n === 1) kocka(g, 0.62, 0.46, 0.18, 0xffffff, -0.55, 1.14, 0.38).rotation.z = 0.3;
+    if (n === 2) { kugla(g, 0.24, 0x2fae55, 0.62, 1.12, 0.36).scale.y = 0.75; [-1, 1].forEach(d => { kugla(g, 0.09, 0xffffff, 0.62 + d * 0.11, 1.3, 0.44); kugla(g, 0.04, TAMNA, 0.62 + d * 0.11, 1.31, 0.52); }); }
+    if (n === 3) { valjak(g, 0.09, 0.09, 0.45, 0x555a75, 0.64, 1.1, 0.38).rotation.x = PI / 2; kugla(g, 0.12, 0xfff3a0, 0.64, 1.1, 0.64, { emissive: 0xffd23f }); }
+    return g;
+  }
+
+  /* Dani: grunge, karirana kosulja, poderane traperice, cizme, kapa i slusalice */
+  function dani() {
+    const karo = platno(128, 128, c => {
+      c.fillStyle = '#8c2b32'; c.fillRect(0, 0, 128, 128);
+      for (let i = 0; i < 128; i += 32) { c.fillStyle = 'rgba(20,10,20,.55)'; c.fillRect(i, 0, 14, 128); c.fillRect(0, i, 128, 14); c.fillStyle = 'rgba(255,220,150,.5)'; c.fillRect(i + 22, 0, 3, 128); c.fillRect(0, i + 22, 128, 3); }
+    });
+    karo.wrapS = karo.wrapT = T.RepeatWrapping; karo.repeat.set(2, 1);
+    const flanel = mat(0xffffff, { map: karo });
+    const g = tijelo({ postolje: 0x6f8040, hlace: 0x3f5a7a, gornji: flanel, rukav: flanel, cipele: 0x2a2024, cizma: 0.38, sirina: 0.48 });
+    kocka(g, 0.34, 0.86, 0.1, 0x26232b, 0, 1.45, 0.41); kugla(g, 0.09, 0xd9d9d9, 0, 1.58, 0.47).scale.z = 0.2;
+    prsten(g, 0.5, 0.11, flanel, 0, 0.98, 0).rotation.x = PI / 2;
+    kocka(g, 0.2, 0.1, 0.05, KOZA, -0.24, 0.72, 0.16); kocka(g, 0.18, 0.06, 0.05, 0xdfe6ee, 0.24, 0.55, 0.16);
+    kosa(g, 0x5a3b22, 1.12);
+    [-1, 1].forEach(d => [0, 1, 2].forEach(i => kugla(g, 0.17, 0x5a3b22, d * (0.52 + i * 0.03), 2.6 - i * 0.22, -0.04 - i * 0.08)));
+    [-0.32, -0.08, 0.18].forEach((x, i) => kugla(g, 0.17, 0x5a3b22, x, 2.99 - i * 0.04, 0.42).scale.set(1.2, 0.6, 0.7));
+    stavi(g, new T.SphereGeometry(0.67, 24, 16, 0, PI * 2, 0, PI * 0.38), 0x3b3f46, 0, 2.7, -0.08).rotation.x = -0.3;
+    prsten(g, 0.42, 0.06, 0x191a20, 0, 1.96, 0.02).rotation.x = PI / 2;
+    [-1, 1].forEach(d => valjak(g, 0.18, 0.18, 0.14, 0x191a20, d * 0.4, 1.95, 0.28).rotation.x = PI / 2);
+    return g;
+  }
+
+  /* Ira: reperica, siroka dukserica, lanac, kapa, pletenice, mikrofon */
+  function ira() {
+    const g = tijelo({ postolje: 0xff4fbd, hlace: 0x6d4bd1, nogavica: 0.23, gornji: 0xff5fc8, cipele: 0xffffff, cizma: 0.32, djon: 0xffd23f, sirina: 0.54 });
+    kocka(g, 0.6, 0.28, 0.12, 0xd93fa4, 0, 1.18, 0.45);
+    const lanac = prsten(g, 0.34, 0.045, 0xffd23f, 0, 1.73, 0.4, METAL); lanac.scale.y = 1.15; lanac.rotation.x = -0.25;
+    valjak(g, 0.14, 0.14, 0.07, 0xffd23f, 0, 1.3, 0.55, METAL).rotation.x = PI / 2;
+    kosa(g, 0x4a2a1a);
+    [-1, 1].forEach(d => { [0, 1, 2, 3, 4].forEach(i => kugla(g, 0.15 - i * 0.012, 0x4a2a1a, d * (0.62 + i * 0.035), 2.4 - i * 0.2, 0.02)); kugla(g, 0.1, 0x4db3ff, d * 0.79, 1.42, 0.02); prsten(g, 0.11, 0.028, 0xffd23f, d * 0.66, 2.3, 0.14, METAL); });
+    stavi(g, new T.SphereGeometry(0.68, 24, 16, 0, PI * 2, 0, PI * 0.42), 0x6d4bd1, 0, 2.68, -0.04).rotation.x = -0.12;
+    kocka(g, 0.6, 0.07, 0.46, 0xffd23f, 0.34, 2.99, 0.5).rotation.set(0.05, 0.6, -0.08);
+    valjak(g, 0.06, 0.05, 0.42, 0x33333d, 0.72, 1.22, 0.36).rotation.x = 0.5;
+    kugla(g, 0.14, 0xc9ced8, 0.72, 1.47, 0.49, METAL);
+    return g;
+  }
+
+  /* Jasa: bajker i roker, kozna jakna, marama, naocale, brada, gitara na ledima */
+  function jasa() {
+    const koza = mat(0x1c1a20, { roughness: 0.35, metalness: 0.25 });
+    const g = tijelo({ postolje: 0x8d93a6, hlace: 0x2f4260, gornji: koza, rukav: koza, cipele: 0x151318, cizma: 0.42, nogavica: 0.2, sirina: 0.58 });
+    kocka(g, 0.3, 0.8, 0.1, 0xeeeeee, 0, 1.48, 0.47);
+    [-1, 1].forEach(d => {
+      kocka(g, 0.2, 0.6, 0.08, koza, d * 0.22, 1.6, 0.52).rotation.z = -d * 0.35;
+      kocka(g, 0.03, 0.55, 0.04, 0xcfd4de, d * 0.19, 1.28, 0.55, METAL);
+      [0, 1, 2].forEach(i => kugla(g, 0.05, 0xdfe3ea, d * (0.34 + i * 0.11), 1.93 - i * 0.06, 0.22, METAL));
+      kocka(g, 0.3, 0.19, 0.08, 0x101015, d * 0.21, 2.62, 0.62, METAL);
+    });
+    kocka(g, 0.16, 0.04, 0.05, 0x101015, 0, 2.66, 0.64);
+    kocka(g, 1.0, 0.1, 0.72, 0x151318, 0, 1.02, 0.02); kocka(g, 0.22, 0.16, 0.06, 0xcfd4de, 0, 1.02, 0.41, METAL);
+    kugla(g, 0.4, 0x3a2a22, 0, 2.17, 0.27).scale.set(1.15, 0.7, 0.8);
+    [-1, 1].forEach(d => kugla(g, 0.14, 0x3a2a22, d * 0.13, 2.38, 0.57).scale.set(1.2, 0.5, 0.7));
+    stavi(g, new T.SphereGeometry(0.64, 24, 16, 0, PI * 2, 0, PI * 0.4), 0xb3222e, 0, 2.62, -0.02).rotation.x = -0.18;
+    [-1, 1].forEach(d => kocka(g, 0.14, 0.42, 0.06, 0xb3222e, d * 0.12, 2.5, -0.68).rotation.z = d * 0.45);
+    const git = new T.Group(); git.position.set(0, 1.55, -0.66); git.rotation.z = -0.65; g.add(git);
+    kugla(git, 0.46, 0xd62f3c, 0, -0.34, 0).scale.z = 0.25; kugla(git, 0.34, 0xd62f3c, 0, 0.1, 0).scale.z = 0.3;
+    kocka(git, 0.14, 1.3, 0.09, 0x6b4226, 0, 0.95, 0); kocka(git, 0.26, 0.34, 0.1, 0x151318, 0, 1.72, 0);
+    return g;
+  }
+
+  const natpis = (ime, boja) => {
+    const tx = platno(256, 96, c => {
+      c.fillStyle = '#fff4d6'; c.strokeStyle = boja; c.lineWidth = 10;
+      c.beginPath(); c.moveTo(30, 8); c.arcTo(248, 8, 248, 88, 28); c.arcTo(248, 88, 8, 88, 28); c.arcTo(8, 88, 8, 8, 28); c.arcTo(8, 8, 248, 8, 28); c.closePath(); c.fill(); c.stroke();
+      c.fillStyle = '#2a1530'; c.font = "900 56px 'Luckiest Guy',sans-serif"; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(ime, 128, 52);
+    });
+    const s = new T.Sprite(new T.SpriteMaterial({ map: tx, depthTest: false }));
+    s.scale.set(1.9, 0.72, 1); s.renderOrder = 10; return s;
+  };
+
+  /* male slike za izbor igraca */
+  function slikaj(figure) {
+    try {
+      const r = new T.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true }); r.setSize(160, 200);
+      const k = new T.PerspectiveCamera(30, 0.8, 0.1, 50); k.position.set(1.6, 3, 7.4); k.lookAt(0, 1.75, 0);
+      const out = figure.map(f => {
+        const s = new T.Scene(); s.add(new T.HemisphereLight(0xffffff, 0x55406a, 1));
+        const l = new T.DirectionalLight(0xffffff, 0.6); l.position.set(3, 5, 6); s.add(l); s.add(f);
+        r.render(s, k); const u = r.domElement.toDataURL(); s.remove(f); return u;
+      });
+      r.dispose(); r.forceContextLoss(); return out;
+    } catch (e) { return []; }
+  }
+
+  /* zamijeni stare figurice novima: isto mjesto, visina prema staroj */
+  N.noveFigure = soba => {
+    const stare = soba.figure.slice(), prva = stare[0], roditelj = prva.parent;
+    prva.updateWorldMatrix(true, true);
+    const okvir = new T.Box3().setFromObject(prva), dno = okvir.min.y - prva.getWorldPosition(new T.Vector3()).y;
+    const visina = Math.max(1.6, okvir.max.y - okvir.min.y);
+    const modeli = [0xff4f6d, 0x2f9bff, 0x3fd16a, 0xffd23f].map(obicna).concat(dani(), ira(), jasa());
+    N.slike = slikaj(modeli);
+    const mjere = [1, 1, 1, 1, 1.12, 0.98, 1.22], imena = { 4: ['Dani', '#6f8040'], 5: ['Ira', '#ff4fbd'], 6: ['Jasa', '#8d93a6'] };
+    soba.figure.length = 0;
+    modeli.forEach((m, i) => {
+      if (imena[i]) { const s = natpis(...imena[i]); s.position.y = 4.15; m.add(s); }
+      const f = new T.Group(), mj = visina * 1.15 / 3.4 * mjere[i];
+      m.scale.setScalar(mj); m.position.y = dno; f.add(m);
+      f.position.copy((stare[i] || prva).position); f.visible = i < 4;
+      roditelj.add(f); soba.figure.push(f);
+    });
+    stare.forEach(f => f.parent && f.parent.remove(f));
+  };
+})(window.NBT);

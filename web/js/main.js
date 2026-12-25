@@ -15,6 +15,7 @@
   const lampa = new T.PointLight(0xffb45a, 0.95, 24, 1.6); lampa.position.set(8, 6, -8.5); scena.add(lampa);
 
   const soba = N.kuca(scena), tata = soba.tata, G = soba.granice;
+  N.noveFigure(soba);
   scena.add(mj.target);
 
   /* kamera */
@@ -57,8 +58,8 @@
   c.addEventListener('wheel', e => { e.preventDefault(); if (N.zakljucano) return; dalj *= e.deltaY > 0 ? 1.1 : 0.9; namjesti(); }, { passive: false });
 
   /* potez: mir -> hod -> (zadatak <-> cekanje) -> predah -> mir; budjenje -> povratak */
-  const IMENA = ['Crveni', 'Plavi', 'Zeleni', 'Žuti'], BOJA = ['#ff4f6d', '#2f9bff', '#3fd16a', '#ffd23f'];
-  const RAZMAK = [[-0.6, -0.5], [0.6, -0.5], [-0.6, 0.5], [0.6, 0.5]];
+  const IMENA = ['Crveni', 'Plavi', 'Zeleni', 'Žuti', 'Dani', 'Ira', 'Jasa'], BOJA = ['#ff4f6d', '#2f9bff', '#3fd16a', '#ffd23f', '#a9bd62', '#ff7fd0', '#b9bfd1'];
+  const RAZMAK = [[-0.6, -0.5], [0.6, -0.5], [-0.6, 0.5], [0.6, 0.5], [0, -1], [0, 0], [0, 1]];
   const slucajno = () => window.crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296;
   /* budjenje je cista lutrija: svaki pritisak za sebe, dubina sna skrivena */
   const novaDubina = () => 0.07 + slucajno() * 0.15;
@@ -171,7 +172,7 @@
   el('budilnik').onclick = pritisak;
   /* NBT-KARTE: izbor igraca, kotac, povlacenje figure, otvorene kartice */
   const SLIKE = { bubanj: '🥁', robot: '🤖', patka: '🦆', vlak: '🚂', pas: '🐶', tv: '📺', radio: '📻', gitara: '🎸', lonci: '🍲', mikser: '🍹', cajnik: '🫖', toster: '🍞', vaza: '🏺', macka: '🐱', papagaj: '🦜', kukavica: '🕰️' };
-  let igraci = [0, 1, 2, 3], karte = [[], [], [], []], vuca = null, meta = 0, promasaji = 0;
+  let igraci = [0, 1, 2, 3], karte = Array.from({ length: 7 }, () => []), vuca = null, meta = 0, promasaji = 0;
   const css = n => '#' + n.toString(16).padStart(6, '0');
   const stil = document.createElement('style');
   stil.textContent = '.pz{position:fixed;inset:0;z-index:99;background:#141233dd;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#fff;font:22px sans-serif;text-align:center}.pz div{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.pz button{font-size:32px;padding:10px 14px;border-radius:14px;border:3px solid #fff4d6;background:#4a4f96;color:#fff}#spil{position:fixed;left:10px;top:70px;font-size:28px;z-index:20}#boja{position:fixed;right:14px;top:70px;width:64px;height:64px;border-radius:50%;border:5px solid #fff;z-index:20;display:none}';
@@ -193,7 +194,7 @@
   const izbor = () => {
     const odabrani = [];
     const p = prozor('Tko igra? Svatko dodirne svoju boju.', []);
-    IMENA.forEach((ime, i) => { const b = document.createElement('button'); b.textContent = ime; b.style.background = BOJA[i]; b.style.opacity = 0.4; b.onclick = () => { const k = odabrani.indexOf(i); k < 0 ? odabrani.push(i) : odabrani.splice(k, 1); b.style.opacity = k < 0 ? 1 : 0.4; }; p.lastChild.appendChild(b); });
+    IMENA.forEach((ime, i) => { const b = document.createElement('button'); b.textContent = ime; if (N.slike && N.slike[i]) { const s = new Image(); s.src = N.slike[i]; s.style.cssText = 'display:block;width:72px;height:90px;margin:0 auto'; b.prepend(s); b.style.fontSize = '18px'; b.style.color = '#2a1530'; } b.style.background = BOJA[i]; b.style.opacity = 0.4; b.onclick = () => { const k = odabrani.indexOf(i); k < 0 ? odabrani.push(i) : odabrani.splice(k, 1); b.style.opacity = k < 0 ? 1 : 0.4; }; p.lastChild.appendChild(b); });
     const kreni = document.createElement('button'); kreni.textContent = '▶ Igraj'; p.appendChild(kreni);
     kreni.onclick = () => {
       if (odabrani.length < 2) return;
