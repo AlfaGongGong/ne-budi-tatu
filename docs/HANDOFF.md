@@ -154,5 +154,15 @@ Korake ne zovemo šiframa (A11c, F03...). Svaki korak u odgovoru ima kratak nazi
 - Naredbe: nbt, nbt venv, nbt status. Svaka popravak skripta nakon commita radi git push.
 - 2026-12-24 02:55:22: folder projekta je /storage/emulated/0/Download/CLAUDE_HANDOFF_PACKAGE/NE_BUDI_TATU. CLAUDE_HANDOFF_PACKAGE je Skriptorijev, ne pisati u njega.
 
+## Stanje 2026-12-25
+- Nakon djecije sobe: kraci put sa strelicama, START i CILJ, 4 igraca, drama s budilnikom, kuhinja s friziderom kao ciljem, po 4 predmeta u 4 sobe, uvodna animacija s posvetom.
+- Peta soba otpala (odluka korisnika). Korisnik zadovoljan dosadasnjim.
+- Na ploci nista ne dodavati ni oduzimati.
+
 ## Sljedeci korak
-Primjedbe na djeciju sobu, zatim dvije gornje sobe (kuhinja s frizider gore desno = cilj), pa vrtuljak i 16 kartica.
+Vrtuljak i kartice. NE GRADITI dok korisnik ne potvrdi zamisao:
+- dugme Korak postaje Zavrti; kotac je preko ekrana i nestaje
+- 5 boja: figura ide na prvo sljedece polje te boje, inace na cilj
+- 6. polje kotaca je kartica: 16 slicica predmeta, spil nije na ploci
+- predmet ispred: figura ide do njega; iza: ostaje, buka i budilnik s mjesta
+- slicice na poljima malo smanjiti da se vidi boja
