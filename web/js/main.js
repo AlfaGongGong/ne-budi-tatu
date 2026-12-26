@@ -94,7 +94,7 @@
     b.classList.toggle('kuca', stanje === 'zadatak');
   };
   const dalje = () => { na = igraci[(igraci.indexOf(na) + 1) % igraci.length]; };
-  const krajPoteza = () => { dalje(); stanje = 'mir'; dugmad(); gledajIgraca(na); };
+  const krajPoteza = () => { dalje(); spremi('mir'); stanje = 'mir'; dugmad(); gledajIgraca(na); };
 
   /* perje i sareni komadi koji izlete iz kreveta */
   const komadi = [];
@@ -136,6 +136,10 @@
     stanje = 'cekanje';
     const budi = slucajno() < sansa, traje = 1.1 + slucajno() * 1.8;
     const r = (ukupno - zadatak + 1) / ukupno;
+    /* ishod se sprema odmah, pa ga osvjezavanje ne moze promijeniti */
+    if (budi) spremi('mir', { na: sljedeci(), polje: polozaji().map((p, i) => i === na ? 0 : p) });
+    else if (zadatak === 1) spremi('mir', { na: sljedeci() });
+    else spremi('zadatak', { zadatak: zadatak - 1, ukupno });
     Z.budilnik(); Z.napni(0.35 + 0.65 * r); Z.cekanje(traje); tamaCilj = 0.45 + 0.4 * r; gledajTatu(32 - 9 * r); budnost = traje;
     /* lazna uzbuna: nekad samo zaviri, neovisno o ishodu */
     if (slucajno() < 0.45) kasnije(traje * (0.3 + slucajno() * 0.35), () => { vire = 0.45; Z.skripa(); });
@@ -150,6 +154,7 @@
   function stigao(i, h) {
     const buka = soba.buke[h.polje];
     if (h.polje === soba.polja.length - 1) { N.frizider.rotation.y = -1.9; stanje = 'kraj'; pobjeda(i); return dugmad(); }
+    spremi('stigao');
     const vl = buka ? karte.findIndex(k => k && k.includes(buka[0])) : -1;
     if (!buka || vl < 0 || vl === i) {
       if (buka) poruka(vl === i ? 'Tvoja kartica, tata spava!' : 'Ničija kartica, sigurno!', 2000);
@@ -162,7 +167,7 @@
     });
   }
   function buci(buka, h) {
-    stanje = 'priprema'; igre[h.polje] = 0.001; Z.predmet(buka[0]); poruka('BUKA!', 1400, true); trzaj = 0.3; dugmad();
+    spremi('zadatak', { zadatak: buka[1], ukupno: buka[1] }); stanje = 'priprema'; igre[h.polje] = 0.001; Z.predmet(buka[0]); poruka('BUKA!', 1400, true); trzaj = 0.3; dugmad();
     kasnije(1.7, () => {
       stanje = 'zadatak'; zadatak = ukupno = buka[1]; Z.napni(0.2); tamaCilj = 0.35; gledajTatu(34); budnost = 0.7;
       poruka('Psst! Pritisni budilnik ' + zadatak + '×', 2200); dugmad();
@@ -172,7 +177,7 @@
   /* NBT-OPET: slavlje za pobjednika i nova partija */
   const vrata = N.frizider.rotation.y;
   function pobjeda(i) {
-    stanje = 'kraj'; zatvori(); Z.olaksanje(); bljesni('rgba(255,210,63,.6)'); gledajIgraca(i);
+    stanje = 'kraj'; obrisi(); zatvori(); Z.olaksanje(); bljesni('rgba(255,210,63,.6)'); gledajIgraca(i);
     poruka(IMENA[i] + ' pobjeđuje! 🎉', 2200, true);
     kasnije(2.4, () => {
       const w = document.createElement('div'); w.id = 'slavlje';
@@ -196,12 +201,53 @@
     });
   }
   function novaIgra() {
-    zatvori(); red.length = 0; vuca = null; prsti.clear(); N.zakljucano = false; Z.smiri();
+    obrisi(); zatvori(); red.length = 0; vuca = null; prsti.clear(); N.zakljucano = false; Z.smiri();
     N.frizider.rotation.y = vrata; boja.style.display = 'none'; el('poruka').classList.remove('da');
     sansa = novaDubina(); stanje = 'mir'; zadatak = ukupno = promasaji = 0; tamaCilj = 0; let_ = null;
     soba.figure.forEach((f, i) => { hod[i].polje = hod[i].do_ = hod[i].t = 0; f.position.copy(mjesto(i, 0)); f.rotation.y = 0; });
     igraci = [0, 1, 2, 3]; na = 0; karte = Array.from({ length: 7 }, () => []); dugmad(); izbor();
   }
+
+  /* NBT-SPREMI: partija se cuva u pregledniku */
+  const KLJUC = 'nbt-partija';
+  const polozaji = () => hod.map(h => h.polje);
+  const sljedeci = () => igraci[(igraci.indexOf(na) + 1) % igraci.length];
+  const nadjiMetu = k => {
+    const zadnje = soba.polja.length - 1;
+    let m = hod[na].polje + 1;
+    while (m < zadnje && m % N.BOJE.length !== k) m++;
+    return Math.min(m, zadnje);
+  };
+  const spremi = (faza, dodatno) => {
+    try { localStorage.setItem(KLJUC, JSON.stringify(Object.assign({ v: 1, faza, igraci, na, karte, polje: polozaji() }, dodatno))); } catch (e) { /* igra radi i bez spremanja */ }
+  };
+  const obrisi = () => { try { localStorage.removeItem(KLJUC); } catch (e) { /* nista */ } };
+  const procitaj = () => {
+    try {
+      const s = JSON.parse(localStorage.getItem(KLJUC));
+      const ok = s && s.v === 1 && Array.isArray(s.igraci) && s.igraci.length > 1 && s.igraci.every(i => soba.figure[i]) &&
+        s.igraci.includes(s.na) && s.polje.length === 7 && s.polje.every(n => soba.polja[n]) && s.karte.length === 7;
+      return ok ? s : null;
+    } catch (e) { return null; }
+  };
+  const nastavi = s => {
+    zatvori(); red.length = 0; vuca = null; N.zakljucano = false;
+    igraci = s.igraci.slice(); na = s.na; karte = s.karte.map(k => k.slice());
+    soba.figure.forEach((f, i) => {
+      f.visible = igraci.includes(i); hod[i].polje = hod[i].do_ = s.polje[i]; hod[i].t = 0;
+      f.position.copy(mjesto(i, s.polje[i])); f.rotation.y = 0;
+    });
+    gledajIgraca(na);
+    if (s.faza === 'vuci') {
+      meta = s.meta; promasaji = 0; stanje = 'vuci'; boja.style.background = css(N.BOJE[s.k]); boja.style.display = 'block';
+      poruka('Odvuci figuru na to polje', 2200); dugmad();
+    } else if (s.faza === 'zadatak') {
+      stanje = 'zadatak'; zadatak = s.zadatak; ukupno = s.ukupno; Z.napni(0.2); tamaCilj = 0.35; gledajTatu(34);
+      poruka('Psst! Pritisni budilnik ' + zadatak + '×', 2200); dugmad();
+    } else if (s.faza === 'stigao') {
+      stanje = 'predah'; dugmad(); stigao(na, hod[na]);
+    } else { stanje = 'mir'; dugmad(); }
+  };
 
   el('budilnik').onclick = pritisak;
   /* NBT-KARTE: izbor igraca, kotac, povlacenje figure, otvorene kartice */
@@ -226,6 +272,8 @@
     igraci.forEach((i, r) => { karte[i] = sve.slice(r * n, (r + 1) * n); });
   };
   const izbor = () => {
+    const staro = procitaj();
+    if (staro) return prozor('Igra je započeta. Na redu: ' + IMENA[staro.na], [['▶ Nastavi', () => nastavi(staro)], ['🆕 Nova igra', () => { obrisi(); izbor(); }]]);
     const odabrani = [];
     const p = prozor('Tko igra? Svatko dodirne svoju boju.', []);
     IMENA.forEach((ime, i) => { const b = document.createElement('button'); b.textContent = ime; if (N.slike && N.slike[i]) { const s = new Image(); s.src = N.slike[i]; s.style.cssText = 'display:block;width:72px;height:90px;margin:0 auto'; b.prepend(s); b.style.fontSize = '18px'; b.style.color = '#2a1530'; } b.style.background = BOJA[i]; b.style.opacity = 0.4; b.onclick = () => { const k = odabrani.indexOf(i); k < 0 ? odabrani.push(i) : odabrani.splice(k, 1); b.style.opacity = k < 0 ? 1 : 0.4; }; p.lastChild.appendChild(b); });
@@ -234,7 +282,7 @@
     kreni.onclick = () => {
       if (odabrani.length < 2) return;
       igraci = odabrani; na = igraci[0]; soba.figure.forEach((f, i) => { f.visible = igraci.includes(i); });
-      podijeli(); p.remove(); dugmad(); gledajIgraca(na); spil.onclick();
+      podijeli(); spremi('mir'); p.remove(); dugmad(); gledajIgraca(na); spil.onclick();
     };
   };
   document.addEventListener('click', e => { if (e.target.closest('#start')) izbor(); }, true);
@@ -336,6 +384,7 @@
     if (stanje !== 'mir') return;
     stanje = 'kotac'; dugmad();
     const boje = N.BOJE.map(css).concat('#111111'), korak = 360 / boje.length, k = Math.floor(slucajno() * boje.length);
+    if (k === N.BOJE.length) spremi('mir', { na: sljedeci() }); else spremi('vuci', { meta: nadjiMetu(k), k });
     const p = prozor('▼', []), o = p.lastChild;
     o.style.cssText = 'width:270px;height:270px;border-radius:50%;border:8px solid #fff4d6;transition:transform 3s cubic-bezier(.15,.7,.15,1);background:conic-gradient(' + boje.map((b, i) => b + ' ' + i * korak + 'deg ' + (i + 1) * korak + 'deg').join(',') + ')';
     void o.offsetWidth; o.style.transform = 'rotate(' + (1800 - (k + 0.5) * korak) + 'deg)';
@@ -343,9 +392,7 @@
     setTimeout(() => {
       p.remove(); boja.style.background = boje[k]; boja.style.display = 'block';
       if (k === N.BOJE.length) { stanje = 'predah'; poruka('Crno: preskačeš krug!', 2000, true); return kasnije(2, () => { boja.style.display = 'none'; krajPoteza(); }); }
-      meta = hod[na].polje + 1;
-      while (meta < soba.polja.length - 1 && meta % N.BOJE.length !== k) meta++;
-      meta = Math.min(meta, soba.polja.length - 1); promasaji = 0; stanje = 'vuci'; gledajIgraca(na);
+      meta = nadjiMetu(k); promasaji = 0; stanje = 'vuci'; gledajIgraca(na);
       poruka('Odvuci figuru na to polje', 2200); dugmad();
     }, 3600);
   };
