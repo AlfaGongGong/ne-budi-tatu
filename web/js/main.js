@@ -59,7 +59,6 @@
 
   /* potez: mir -> hod -> (zadatak <-> cekanje) -> predah -> mir; budjenje -> povratak */
   const IMENA = ['Crveni', 'Plavi', 'Zeleni', 'Žuti', 'Dani', 'Ira', 'Jasa'], BOJA = ['#ff4f6d', '#2f9bff', '#3fd16a', '#ffd23f', '#a9bd62', '#ff7fd0', '#b9bfd1'];
-  const RAZMAK = [[-0.6, -0.5], [0.6, -0.5], [-0.6, 0.5], [0.6, 0.5], [0, -1], [0, 0], [0, 1]];
   const slucajno = () => window.crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296;
   /* budjenje je cista lutrija: svaki pritisak za sebe, dubina sna skrivena */
   const novaDubina = () => 0.07 + slucajno() * 0.15;
@@ -68,7 +67,17 @@
   const red = [], igre = {};
   const kasnije = (s, fn) => red.push({ s, fn });
   const hod = soba.figure.map(() => ({ polje: 0, do_: 0, t: 0 }));
-  const mjesto = (i, n) => { const p = soba.polja[n].clone(); p.x += RAZMAK[i][0]; p.z += RAZMAK[i][1]; return p; };
+  /* NBT-START: na startu svatko ima svoje mjesto, drugdje se figure na istom polju razmaknu */
+  const mjesto = (i, n) => {
+    const p = soba.polja[n].clone();
+    if (n === 0) { p.x += N.START[i][0]; p.z += N.START[i][1]; return p; }
+    const tu = soba.figure.map((f, j) => j).filter(j => j === i || (soba.figure[j].visible && hod[j].polje === n));
+    const k = tu.indexOf(i), m = tu.length, st = m <= 3 ? m : Math.ceil(m / 2), r = Math.floor(k / st);
+    p.x += (k % st - (Math.min(st, m - r * st) - 1) / 2) * 1.7;
+    if (m > 3) p.z += (r - 0.5) * 2.2;
+    return p;
+  };
+  const poredaj = () => soba.figure.forEach((f, i) => { if (f.visible) f.position.copy(mjesto(i, hod[i].polje)); });
 
   const sloj = id => { const d = document.createElement('div'); d.id = id; document.body.appendChild(d); return d; };
   const tama = sloj('tama'), bljesak = sloj('bljesak');
@@ -94,7 +103,7 @@
     b.classList.toggle('kuca', stanje === 'zadatak');
   };
   const dalje = () => { na = igraci[(igraci.indexOf(na) + 1) % igraci.length]; };
-  const krajPoteza = () => { dalje(); spremi('mir'); stanje = 'mir'; dugmad(); gledajIgraca(na); };
+  const krajPoteza = () => { dalje(); poredaj(); spremi('mir'); stanje = 'mir'; dugmad(); gledajIgraca(na); };
 
   /* perje i sareni komadi koji izlete iz kreveta */
   const komadi = [];
@@ -152,7 +161,7 @@
     });
   }
   function stigao(i, h) {
-    const buka = soba.buke[h.polje];
+    poredaj(); const buka = soba.buke[h.polje];
     if (h.polje === soba.polja.length - 1) { N.frizider.rotation.y = -1.9; stanje = 'kraj'; pobjeda(i); return dugmad(); }
     spremi('stigao');
     const vl = buka ? karte.findIndex(k => k && k.includes(buka[0])) : -1;
@@ -237,7 +246,7 @@
       f.visible = igraci.includes(i); hod[i].polje = hod[i].do_ = s.polje[i]; hod[i].t = 0;
       f.position.copy(mjesto(i, s.polje[i])); f.rotation.y = 0;
     });
-    gledajIgraca(na);
+    poredaj(); gledajIgraca(na);
     if (s.faza === 'vuci') {
       meta = s.meta; promasaji = 0; stanje = 'vuci'; boja.style.background = css(N.BOJE[s.k]); boja.style.display = 'block';
       poruka('Odvuci figuru na to polje', 2200); dugmad();
@@ -380,6 +389,29 @@
     if (i >= 0) soba.figure[i].scale.copy(soba.figure[i].userData.mjera).multiplyScalar(1.7 + Math.sin(t * 6) * 0.08);
   };
 
+  /* oznaka TI i svijetleci prsten za figuru na potezu */
+  soba.figure.forEach(f => { f.updateWorldMatrix(true, true); f.userData.vrh = new T.Box3().setFromObject(f).max.y - f.position.y; });
+  const tiSlika = N.platno(256, 192, c => {
+    c.lineJoin = 'round'; c.fillStyle = '#ffd23f'; c.strokeStyle = '#2a1530'; c.lineWidth = 12; c.beginPath();
+    [[40, 10], [216, 10], [216, 116], [166, 116], [128, 182], [90, 116], [40, 116]].forEach(([x, y], i) => c[i ? 'lineTo' : 'moveTo'](x, y));
+    c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = '#2a1530'; c.font = "900 80px 'Luckiest Guy',sans-serif"; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('TI', 128, 68);
+  });
+  const tiZnak = new T.Sprite(new T.SpriteMaterial({ map: tiSlika, depthTest: false }));
+  tiZnak.scale.set(2, 1.5, 1); tiZnak.renderOrder = 12; scena.add(tiZnak);
+  const tiKrug = new T.Mesh(new T.RingGeometry(0.8, 1.15, 32), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, depthWrite: false }));
+  tiKrug.rotation.x = -Math.PI / 2; scena.add(tiKrug);
+  const oznaciNa = t => {
+    const vidi = !el('uvod') && !['budjenje', 'povratak', 'kraj'].includes(stanje);
+    tiZnak.visible = tiKrug.visible = vidi;
+    if (stanje !== 'vuci') soba.figure.forEach((f, j) => f.scale.copy(f.userData.mjera).multiplyScalar(vidi && j === na ? 1.2 : 1));
+    if (!vidi) return;
+    const f = soba.figure[na], vel = f.scale.x / f.userData.mjera.x;
+    tiZnak.position.set(f.position.x, f.position.y + f.userData.vrh * vel + 0.8 + Math.abs(Math.sin(t * 5)) * 0.5, f.position.z);
+    tiKrug.position.set(f.position.x, f.position.y + 0.07, f.position.z);
+    tiKrug.material.opacity = 0.65 + 0.35 * Math.sin(t * 6);
+  };
+
   el('hodaj').onclick = () => {
     if (stanje !== 'mir') return;
     stanje = 'kotac'; dugmad();
@@ -432,7 +464,7 @@
   };
   el('start').onclick = () => { el('uvod').remove(); Z.pokreni(); gledajIgraca(na); };
 
-  dugmad();
+  poredaj(); dugmad();
 
   const sat = new T.Clock(); let t = 0, faza = 0;
   function okvir() {
@@ -497,6 +529,7 @@
     }
     istakni(stanje === 'vuci' ? na : -1, t);
     vuciTik(d);
+    oznaciNa(t);
     if (leti) {
       const k = Math.min(1, d * 3.5); cilj.lerp(leti.v, k); dalj += (leti.d - dalj) * k; namjesti();
       if (cilj.distanceTo(leti.v) < 0.1 && Math.abs(dalj - leti.d) < 0.5) leti = null;

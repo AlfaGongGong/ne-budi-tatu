@@ -153,10 +153,20 @@
     }
   }
 
-  /* veliki natpis i prsten za START i CILJ */
+  /* velika startna ploha sa 7 mjesta */
+  function startPloha(scena, p) {
+    D(scena, K(7.4, 0.44, 4.6, 0.2), 0x3fd16a, p.x + 1.4, 0.22, p.z, { obrub: 0.09 });
+    const geo = new T.CircleGeometry(0.75, 28), mat = new T.MeshBasicMaterial({ color: 0xfff4d6 });
+    N.START.forEach(([x, z]) => { const m = new T.Mesh(geo, mat); m.rotation.x = -Math.PI / 2; m.position.set(p.x + x, 0.455, p.z + z); scena.add(m); });
+  }
+
+  /* veliki natpis za START i CILJ */
   function oznaka(scena, p, tekst, boja) {
-    const prsten = new T.Mesh(new T.RingGeometry(2, 2.6, 40), new T.MeshBasicMaterial({ color: boja }));
-    prsten.rotation.x = -Math.PI / 2; prsten.position.set(p.x, 0.11, p.z); scena.add(prsten);
+    if (tekst === 'START') startPloha(scena, p);
+    else {
+      const prsten = new T.Mesh(new T.RingGeometry(2, 2.6, 40), new T.MeshBasicMaterial({ color: boja }));
+      prsten.rotation.x = -Math.PI / 2; prsten.position.set(p.x, 0.11, p.z); scena.add(prsten);
+    }
     const tex = N.platno(384, 160, c => {
       c.fillStyle = '#2a1530'; c.fillRect(0, 0, 384, 160);
       c.fillStyle = boja; c.fillRect(12, 12, 360, 136);
@@ -164,7 +174,7 @@
       c.fillStyle = '#2a1530'; c.font = 'bold 88px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(tekst, 192, 82);
     });
     const s = new T.Sprite(new T.SpriteMaterial({ map: tex, depthTest: false }));
-    s.position.set(p.x, tekst === 'CILJ' ? 9 : 5, p.z); s.scale.set(5.4, 2.25, 1); s.renderOrder = 5; scena.add(s);
+    s.position.set(tekst === 'CILJ' ? p.x : p.x + 1.4, tekst === 'CILJ' ? 9 : 4.5, tekst === 'CILJ' ? p.z : p.z - 3.8); s.scale.set(5.4, 2.25, 1); s.renderOrder = 5; scena.add(s);
   }
 
   /* cijeli put kroz kucu: polja i predmeti u mjerama kuce */

@@ -2,6 +2,8 @@
    Kuca: tatina soba u sredini, po dvije prostorije gore i dolje. 16 predmeta: tatina 4, ostale po 3. */
 (function (N) {
   N.BOJE = [0xff5d5d, 0x4db3ff, 0x5fd97a, 0xffd23f, 0xc084fc];
+  /* 7 mjesta na startu, pomaci od prvog polja (desno od kreveta) */
+  N.START = [[-1.3, -1.2], [0.5, -1.2], [2.3, -1.2], [4.1, -1.2], [-0.4, 1.2], [1.4, 1.2], [3.2, 1.2]];
   /* put i predmeti su u mjerama same sobe; predmet: indeks polja u sobi: [ime, pritisaka, [x, z]] */
   N.SOBE = {
     djecija: { x: -19, z: 33, broj: 12,
