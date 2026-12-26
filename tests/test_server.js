@@ -1,0 +1,54 @@
+const assert = require('assert');
+const L = require('../server/soba.js');
+let z = 20261226;
+const rnd = () => (z = (z * 16807) % 2147483647) / 2147483647;
+const buke = {};
+for (let i = 0; i < 16; i++) buke[3 + i * 3] = ['s' + i, 1 + i % 3];
+const ploca = { polja: 60, boje: 5, buke }, kljucevi = { h4: 4, h5: 5 };
+const u = (soba, m, sazetak, tajna) => L.udji(soba, m, { kljucevi, sazetak, tajna });
+
+assert(u(null, {}, null, 't').greska);
+assert(u(null, { ploca }, 'krivo', 't').greska);
+let o = u(null, { ploca }, 'h4', 't4');
+assert.strictEqual(o.ja, 4);
+const soba = o.soba;
+assert(u(soba, { figura: 0, ime: '  ' }, null, 't0').greska);
+assert.strictEqual(u(soba, { figura: 0, ime: 'Gost' }, null, 't0').ja, 0);
+assert(u(soba, { figura: 0, ime: 'Drugi' }, null, 'tx').greska);
+assert.strictEqual(u(soba, { tajna: 't0' }, null, 'ty').ja, 0);
+
+const prisutni = new Set([0, 4]), ctx = { rnd, prisutni, odsutanMs: 0 };
+assert(L.potez(soba, 0, { t: 'kreni' }, ctx).greska);
+assert(L.potez(soba, 4, { t: 'kreni' }, ctx).dogadjaj);
+assert(L.potez(soba, 0, { t: 'zavrti' }, ctx).greska);
+assert(u(soba, { figura: 1, ime: 'Kasni' }, null, 't1').greska);
+assert(!JSON.stringify(L.pogled(soba, 0, prisutni)).includes('sansa'));
+assert(!JSON.stringify(L.pogled(soba, 0, prisutni)).includes('t4'));
+
+/* jedan potez onoga na koga se ceka */
+const korak = () => {
+  const ja = L.cekaSe(soba), f = soba.P.faza;
+  const m = f === 'mir' ? { t: 'zavrti' } : f === 'vuci' ? { t: 'pomakni' } : f === 'karta' ? { t: 'daj', karta: soba.P.karte[soba.P.na][0] } : { t: 'pritisni' };
+  const r = L.potez(soba, ja, m, ctx);
+  assert(r.dogadjaj, f + ': ' + r.greska);
+};
+let koraka = 0;
+while (soba.P.faza !== 'kraj') {
+  assert(++koraka < 100000, 'igra ne zavrsava');
+  korak();
+}
+assert(L.potez(soba, 4, { t: 'opet' }, ctx).dogadjaj);
+
+/* preskakanje: prisutnog se ne moze, odsutnog nakon 60 s moze */
+assert(L.potez(soba, 4, { t: 'preskoci' }, ctx).greska);
+koraka = 0;
+while (soba.P.na !== 0 || soba.P.faza !== 'mir') {
+  assert(++koraka < 1000, 'gost ne dolazi na red');
+  korak();
+}
+const bezGosta = { rnd, prisutni: new Set([4]), odsutanMs: 1000 };
+assert(L.potez(soba, 4, { t: 'preskoci' }, bezGosta).greska);
+bezGosta.odsutanMs = 61000;
+assert(L.potez(soba, 4, { t: 'preskoci' }, bezGosta).dogadjaj);
+assert.strictEqual(soba.P.na, 4);
+console.log('Test soba: OK');
