@@ -26,25 +26,17 @@
   /* brze reakcije u igri preko interneta */
   const ZNAKOVI = ['🤫', '😂', '👏', '😱', '😜', '😏', '🤭', '🐌', '🥱']; /* NBT-PROVOKE: od petog su za bockanje */
   let traka = null, posalji = null;
+  const popis = el('div'); /* sadrzaj izbornika */
   const mreza = salji => {
     posalji = salji;
     if (traka) return;
-    traka = el('div', '', 'position:fixed;left:0;right:0;bottom:88px;display:flex;gap:10px;justify-content:center;z-index:4;pointer-events:none'); traka.id = 'reakcije';
-    const red = () => el('div', '', 'display:flex;gap:8px;justify-content:center;pointer-events:none');
-    const dolje = red(), bockanje = red();
-    bockanje.style.display = 'none'; bockanje.id = 'bockanje';
-    const tipka = (z, boja) => el('button', z, 'pointer-events:auto;font-size:24px;padding:5px 8px;background:' + boja);
+    traka = el('div', '', 'display:flex;flex-wrap:wrap;gap:8px;justify-content:center;flex-shrink:0'); traka.id = 'reakcije';
     ZNAKOVI.forEach((z, i) => {
-      const b = tipka(z, i < 4 ? '#fff4d6' : '#ffb3c1');
-      b.onclick = () => { posalji({ t: 'reakcija', r: i }); bockanje.style.display = 'none'; };
-      (i < 4 ? dolje : bockanje).appendChild(b);
+      const b = el('button', z, 'font-size:24px;padding:5px 8px;background:' + (i < 4 ? '#fff4d6' : '#ffb3c1')); /* NBT-PROVOKE */
+      b.onclick = () => posalji({ t: 'reakcija', r: i });
+      traka.appendChild(b);
     });
-    const vrag = tipka('😈', '#ff6b7d'); vrag.title = 'Bockanje';
-    vrag.onclick = () => { bockanje.style.display = bockanje.style.display === 'none' ? 'flex' : 'none'; };
-    dolje.appendChild(vrag);
-    traka.style.flexDirection = 'column';
-    traka.append(bockanje, dolje);
-    document.body.appendChild(traka);
+    popis.appendChild(traka);
   };
   const lokalno = () => { if (traka) traka.remove(); traka = null; };
   const reakcija = (ime, r) => {
@@ -87,6 +79,30 @@
   };
   const pehar = el('button', '🏆', 'position:fixed;right:12px;top:216px;z-index:19;padding:8px 12px'); pehar.title = 'Vitrina pobjeda';
   pehar.onclick = otvori; document.body.appendChild(pehar);
+
+  /* NBT-MENI: sve osim poteza i budilnika u jednom izborniku */
+  document.head.appendChild(el('style', `
+  #meni-gumb{position:fixed;top:12px;right:12px;z-index:19;padding:6px 14px;font-size:26px}
+  #meni{position:fixed;inset:0;z-index:150;background:#141233aa;display:none;justify-content:flex-end;align-items:flex-start;padding:12px;box-sizing:border-box}
+  #meni.da{display:flex}
+  #meni>div{display:flex;flex-direction:column;gap:12px;width:260px;max-width:100%;max-height:100%;overflow-y:auto;box-sizing:border-box;padding:14px;background:#1d1a4a;border:4px solid #ffd23f;border-radius:22px}
+  #meni>div>button{position:static!important;width:100%;flex-shrink:0;margin:0;text-align:left;font-size:19px;padding:10px 14px}
+  #glazba::after{content:' Zvuk'}
+  #karta::after{content:' Cijela kuća'}
+  #spil::after{content:' Kartice'}
+  .m-pravila::after{content:' Pravila'}
+  .m-vitrina::after{content:' Vitrina pobjeda'}`));
+  const meni = el('div'); meni.id = 'meni';
+  const gumbMeni = el('button', '☰'); gumbMeni.id = 'meni-gumb'; gumbMeni.title = 'Izbornik';
+  const vodic = el('button', '❓ Kako se igra'); vodic.onclick = () => N.pravila();
+  const po = id => document.getElementById(id);
+  const pisana = document.querySelector('button[title="Pravila igre"]');
+  pisana.className = 'm-pravila'; pehar.className = 'm-vitrina';
+  popis.prepend(vodic, pisana, po('spil'), po('prati'), po('karta'), po('glazba'), pehar);
+  meni.appendChild(popis);
+  gumbMeni.onclick = () => meni.classList.add('da');
+  meni.onclick = e => { if (e.target === meni || e.target.closest('button')) meni.classList.remove('da'); };
+  document.body.append(gumbMeni, meni);
 
   N.dodaci = { mreza, lokalno, reakcija, pobjeda };
 })(window.NBT);

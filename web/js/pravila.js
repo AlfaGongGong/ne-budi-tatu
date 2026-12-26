@@ -107,7 +107,7 @@
         });
         natpis('Probaj odabrati 👆');
       }],
-      ['Kartice', '16 kartica s bučnim stvarima dijeli se <b>jednako</b>, a višak ostaje sa strane. Tvoja kartica te <b>štiti</b> na tom polju. Tipka <b>🃏</b>.', () => {
+      ['Kartice', '16 kartica s bučnim stvarima dijeli se <b>jednako</b>, a višak ostaje sa strane. Tvoja kartica te <b>štiti</b> na tom polju. Kartice su u izborniku <b>☰</b>.', () => {
         stavi(20, 74, '<b>Ana</b>'); stavi(80, 74, '<b>Leo</b>');
         const spil = ['🥁', '🐶', '🍲', '🏺', '🤖', '📺'].map((s, i) => { const k = stavi(50, 28, s, 'kart'); k.style.marginTop = -i * 3 + 'px'; return k; });
         gumb(50, 88, '🃏 Podijeli', b => {
@@ -177,7 +177,7 @@
         });
         b.classList.add('puls'); b.style.whiteSpace = 'nowrap';
       }],
-      ['Prsti i tipke', 'Jedan prst pomiče kuću, dva prsta zumiraju i okreću. Dodirni tipku da vidiš čemu služi.', () => {
+      ['Prsti i tipke', 'Jedan prst pomiče kuću, dva prsta zumiraju i okreću. Kartice, zvuk i pravila su u <b>☰</b>. Dodirni znak da vidiš čemu služi.', () => {
         const kuca = stavi(50, 34, '🏠'); kuca.style.fontSize = '80px';
         const p1 = stavi(34, 50, '👆'), p2 = stavi(66, 50, '👆'); p1.style.fontSize = p2.style.fontSize = '38px';
         const DUG = 1700;
@@ -203,7 +203,7 @@
         });
         const natpisTipke = stavi(50, 57, ''); natpisTipke.style.cssText += 'font-weight:bold;white-space:nowrap;color:#ffd23f';
       }],
-      ['Igra s više uređaja', 'Dani, Ira i Jasa otvore svoju poveznicu, dodirnu <b>🌐 Nova soba</b> pa <b>📨 Pozovi</b>. Gost otvori poziv, upiše ime i odabere figuricu. Strelica <b>TI</b> je tvoja figura, a <b>🎯 Prati</b> vraća pogled na igru.', () => {
+      ['Igra s više uređaja', 'Dani, Ira i Jasa otvore svoju poveznicu, dodirnu <b>🌐 Nova soba</b> pa <b>📨 Pozovi</b>. Gost otvori poziv, upiše ime i odabere figuricu. Strelica <b>TI</b> je tvoja figura, a kamera sama prati poteze.', () => {
         const a = stavi(22, 36, '📱'), b = stavi(78, 36, '📱'); a.style.fontSize = b.style.fontSize = '64px';
         const pismo = stavi(30, 36, '📨'); pismo.style.fontSize = '34px';
         const g = gumb(50, 72, '📨 Pozovi', () => {
