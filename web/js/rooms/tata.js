@@ -180,6 +180,8 @@
   /* cijeli put kroz kucu: polja i predmeti u mjerama kuce */
   function put(scena, grupe) {
     const polja = [], predmeti = {}, buke = {};
+    /* stalan slucaj: put je isti pri svakom otvaranju i na svakom uredjaju */
+    let sj = 20261226; const rnd = () => (sj = (sj * 16807) % 2147483647) / 2147483647;
     const dodaj = (x, z, kut, buka) => {
       const i = polja.length;
       polje(scena, i, x, z, kut, buka);
@@ -199,7 +201,7 @@
       s.forEach((m, j) => {
         lista.push(m);
         if (j === s.length - 1) return;
-        const n = s[j + 1][0] - m[0] < 0.17 ? 0 : 1 + Math.floor(Math.random() * 2);
+        const n = s[j + 1][0] - m[0] < 0.17 ? 0 : 1 + Math.floor(rnd() * 2);
         for (let k = 1; k <= n; k++) lista.push([m[0] + (s[j + 1][0] - m[0]) * k / (n + 1)]);
       });
       if (s[s.length - 1][0] < 0.9) lista.push([(s[s.length - 1][0] + 1) / 2]);
