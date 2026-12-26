@@ -196,6 +196,7 @@
     const p = prozor('Tko igra? Svatko dodirne svoju boju.', []);
     IMENA.forEach((ime, i) => { const b = document.createElement('button'); b.textContent = ime; if (N.slike && N.slike[i]) { const s = new Image(); s.src = N.slike[i]; s.style.cssText = 'display:block;width:72px;height:90px;margin:0 auto'; b.prepend(s); b.style.fontSize = '18px'; b.style.color = '#2a1530'; } b.style.background = BOJA[i]; b.style.opacity = 0.4; b.onclick = () => { const k = odabrani.indexOf(i); k < 0 ? odabrani.push(i) : odabrani.splice(k, 1); b.style.opacity = k < 0 ? 1 : 0.4; }; p.lastChild.appendChild(b); });
     const kreni = document.createElement('button'); kreni.textContent = '▶ Igraj'; p.appendChild(kreni);
+    const kako = document.createElement('button'); kako.textContent = '❓ Kako se igra'; kako.style.cssText = 'font-size:18px;background:#fff4d6;color:#2a1530'; kako.onclick = () => N.pravila(); const par = document.createElement('div'); par.style.alignItems = 'center'; par.append(kreni, kako); p.appendChild(par);
     kreni.onclick = () => {
       if (odabrani.length < 2) return;
       igraci = odabrani; na = igraci[0]; soba.figure.forEach((f, i) => { f.visible = igraci.includes(i); });

@@ -12,6 +12,10 @@
     '<button style="position:absolute;right:10px;top:10px;font-size:14px;padding:6px 10px;display:none">Preskoči ⏭</button>';
   document.body.appendChild(okvir);
   const platno = okvir.querySelector('canvas'), g = platno.getContext('2d'), [glavno, preskoci] = okvir.querySelectorAll('button');
+  const pomoc = document.createElement('button');
+  pomoc.textContent = '❓ Kako se igra';
+  pomoc.style.cssText = 'position:absolute;left:50%;bottom:calc(12% - 66px);transform:translateX(-50%);font-size:18px;white-space:nowrap;background:#fff4d6;display:none';
+  pomoc.onclick = () => N.pravila(); okvir.appendChild(pomoc);
   let W, H, U, pocetak = 0, gotovo = false, ac;
   const velicina = () => {
     const r = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; U = Math.min(W, H * 0.6) / 100;
@@ -169,7 +173,7 @@
     });
     ['#ff4f6d', '#2f9bff', '#3fd16a', '#ffd23f'].forEach((b, i) => figurica(W * (0.2 + i * 0.2), H * 0.75, b, t * 5 + i, false));
     g.restore();
-    if (t > 1.6) { glavno.style.display = ''; glavno.textContent = '🎲 Igraj!'; preskoci.style.display = 'none'; }
+    if (t > 1.6) { glavno.style.display = ''; glavno.textContent = '🎲 Igraj!'; pomoc.style.display = ''; preskoci.style.display = 'none'; }
   }
 
   const SCENE = [[10.5, posveta], [6.8, kuca], [8.6, spavaonica], [1e9, naslov]];
