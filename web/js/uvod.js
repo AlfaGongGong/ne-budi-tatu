@@ -63,33 +63,38 @@
   /* 1) posveta: slova padaju i odskacu */
   const REDOVI = [['GRUNGER', 1.3, -0.07], ['I', 1.3, 0.2], ['MIZLI', 1.3, 0.04], ['MOJE SVJETLO', 1], ['U MRAKU', 1], ['I INSPIRACIJA.', 0.9]];
   function posveta(t) {
+    /* NBT-CITKO: manja, razmaknuta i mirna slova */
     nebo(t, '#07061c', '#2a1c52');
     const svjetlo = glatko((t - 5.2) / 2);
-    sjaj(W / 2, H * 0.64, W * (0.3 + svjetlo), 'rgba(255,214,120,' + 0.55 * svjetlo + ')');
+    sjaj(W / 2, H * 0.64, W * (0.3 + svjetlo), 'rgba(255,214,120,' + 0.2 * svjetlo + ')');
     const nestaje = glatko((t - 9.4) / 0.8);
-    let n = 0, y = H * 0.16;
-    REDOVI.forEach(([red, mj, pomak], r) => {
-      let s = 17 * U * mj; g.font = font(s);
-      s *= Math.min(1, W * 0.88 / g.measureText(red).width); g.font = font(s);
-      let x = W * (0.5 + (pomak || 0)) - g.measureText(red).width / 2;
-      y += s * 0.62 + (r === 3 ? s * 0.9 : 0);
+    const RAZ = 0.16;
+    let n = 0, y = H * 0.2;
+    REDOVI.forEach(([red, mj], r) => {
+      let s = 11.5 * U * mj; g.font = font(s);
+      s *= Math.min(1, W * 0.86 / (g.measureText(red).width + s * RAZ * (red.length - 1))); g.font = font(s);
+      let x = (W - g.measureText(red).width - s * RAZ * (red.length - 1)) / 2;
+      y += s * 0.75 + (r === 3 ? s * 1.3 : 0);
       [...red].forEach(z => {
+        g.font = font(s);
         const sir = g.measureText(z).width, p = (t - 0.4 - n * 0.105) / 0.9, boja = r < 3 ? BOJE[n % 6] : r < 5 ? '#ffd23f' : '#4db3ff';
         if (z !== ' ') {
           if (p > 0 && nestaje < 1) {
             zvuk('s' + n, () => ton(nota(60 + [0, 2, 4, 7, 9][n % 5] + 12 * (n % 2)), 0.16, 'triangle', 0.16));
             const o = odskok(p);
-            g.globalAlpha = 1 - nestaje;
-            slovo(z, x + sir / 2, -s + (y + s) * o + Math.sin(t * 3 + n) * s * 0.05 * ogr(p), s, boja, (1 - o) * 1.5 + Math.sin(t * 2.3 + n) * 0.05, 1 + nestaje);
-            g.globalAlpha = 1;
+            g.save(); g.globalAlpha = 1 - nestaje;
+            g.translate(x + sir / 2, -s + (y + s) * o); g.rotate((1 - o) * 1.2);
+            g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+            g.lineWidth = s * 0.14; g.strokeStyle = '#2a1530'; g.strokeText(z, 0, 0); g.fillStyle = boja; g.fillText(z, 0, 0);
+            g.restore();
           }
           n++;
         }
-        g.font = font(s); x += sir;
+        x += sir + s * RAZ;
       });
-      y += s * 0.55;
+      y += s * 0.75;
     });
-    if (t > 4) for (let i = 0; i < 8; i++) { const a = t * 0.6 + i * 0.8; zvijezda(W / 2 + Math.cos(a) * W * 0.43, H * 0.45 + Math.sin(a * 1.4) * H * 0.34, U * 2.5 * (1 + Math.sin(t * 5 + i) * 0.4), BOJE[i % 6], t); }
+    if (t > 4) for (let i = 0; i < 8; i++) { const a = t * 0.6 + i * 0.8; zvijezda(W / 2 + Math.cos(a) * W * 0.46, H * 0.45 + Math.sin(a * 1.4) * H * 0.4, U * 1.4 * (1 + Math.sin(t * 5 + i) * 0.4), BOJE[i % 6], t); }
     if (t > 9.4) {
       zvuk('prsk', () => [72, 76, 79, 84, 88].forEach((m, i) => ton(nota(m), 0.6, 'sine', 0.18, 0, i * 0.07)));
       const k = t - 9.4;
