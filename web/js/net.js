@@ -16,7 +16,7 @@
   const gumb = (tekst, fn) => { const b = novo('button', tekst); b.onclick = fn; return b; };
   const zatvori = () => { if (ekran) ekran.remove(); ekran = null; };
   const prikazi = (...djeca) => { zatvori(); ekran = novo('div', '', 'overflow:auto;padding:12px'); ekran.className = 'pz'; ekran.append(...djeca); document.body.appendChild(ekran); };
-  const kako = () => gumb('❓ Kako se igra', () => N.pravila());
+  const kako = () => { const d = novo('div'); d.append(gumb('❓ Kako se igra', () => N.pravila()), gumb('📜 Pravila', () => N.tekstPravila())); return d; };
   const salji = m => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(m)); else N.veza.greska(); };
 
   /* NBT-VEZA: mrtva veza se otkrije i obnovi sama */
@@ -89,7 +89,7 @@
     clearTimeout(tajmer); if (skok) skok.remove(); skok = null;
     const P = S.P;
     if (!P || P.faza === 'kraj' || S.domacin !== S.ja) return;
-    const c = P.faza === 'karta' ? N.igra.vlasnik(P, S.ploca.buke[P.polje[P.na]][0]) : P.na;
+    const c = P.na;
     const i = S.igraci.find(x => x.figura === c);
     if (!i || i.prisutan) return;
     tajmer = setTimeout(() => {

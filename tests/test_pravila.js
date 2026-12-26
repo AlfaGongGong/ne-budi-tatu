@@ -11,7 +11,18 @@ assert(s.karte.slice(0, 4).every(k => k.length === 4));
 assert.strictEqual(R.zavrti(s, ploca, () => 0).meta, 5);
 assert.strictEqual(R.zavrti(s, ploca, rnd), null);
 s = R.nova([4, 5], stvari, rnd);
+s.polje[5] = 5;
+assert.strictEqual(R.zavrti(s, ploca, () => 0).meta, 10, 'zauzeto polje se preskace');
+s = R.nova([4, 5], stvari, rnd);
+s.polje[4] = 20;
 assert(R.zavrti(s, ploca, () => 0.99).crno);
+assert.strictEqual(s.polje[4], 0, 'crno vraca na start');
+let q = R.nova([0, 1], stvari, rnd);
+const tudja = q.karte[1][0], gdje = +Object.keys(ploca.buke).find(k => ploca.buke[k][0] === tudja);
+q.polje[0] = gdje; q.faza = 'stigao';
+assert.strictEqual(R.stigni(q, ploca).tip, 'buka');
+assert(R.pritisni(q, () => 0).budi);
+assert(q.karte[0].includes(tudja) && !q.karte[1].includes(tudja) && q.polje[0] === 0);
 R.sljedeci(s);
 assert.strictEqual(s.na, 5);
 
@@ -26,11 +37,10 @@ for (let g = 0; g < 300; g++) {
     assert(R.ispravno(JSON.parse(JSON.stringify(s)), ploca), 'neispravno stanje: ' + s.faza);
     if (s.faza === 'mir') R.zavrti(s, ploca, rnd);
     else if (s.faza === 'vuci') { R.pomakni(s); const o = R.stigni(s, ploca); vidjeno[o.tip] = 1; }
-    else if (s.faza === 'karta') { assert(R.daj(s, ploca, s.karte[s.na][0])); vidjeno.daj = 1; }
     else if (s.faza === 'zadatak') { if (R.pritisni(s, rnd).budi) { vidjeno.budi = 1; assert.strictEqual(s.polje[s.na], 0); } }
     else R.sljedeci(s);
     assert.strictEqual(s.karte.flat().length, karata);
   }
 }
-['cilj', 'mirno', 'tvoja', 'karta', 'daj', 'budi'].forEach(t => assert(vidjeno[t], 'nije isprobano: ' + t));
+['cilj', 'mirno', 'tvoja', 'buka', 'budi'].forEach(t => assert(vidjeno[t], 'nije isprobano: ' + t));
 console.log('Test pravila: OK (300 partija)');

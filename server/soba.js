@@ -19,6 +19,7 @@ const udji = (soba, m, ctx) => {
     if (!ispravnaPloca(m.ploca)) return gr('Neispravna ploča');
     soba = { ploca: m.ploca, domacin: f, igraci: [], P: null, otisao: {} };
   }
+  if (soba.P && soba.P.v !== 3) soba.P = null; /* partija po starim pravilima */
   let i;
   if (f !== undefined) {
     i = soba.igraci.find(x => x.figura === f);
@@ -46,8 +47,7 @@ const domacin = (soba, prisutni) => [soba.domacin, 4, 5, 6].find(f => prisutni.h
 /* na koga se trenutno ceka */
 const cekaSe = soba => {
   const P = soba && soba.P;
-  if (!P || P.faza === 'kraj') return null;
-  return P.faza === 'karta' ? R.vlasnik(P, soba.ploca.buke[P.polje[P.na]][0]) : P.na;
+  return !P || P.faza === 'kraj' ? null : P.na;
 };
 
 const potez = (soba, ja, m, ctx) => {
@@ -64,14 +64,8 @@ const potez = (soba, ja, m, ctx) => {
   if (m.t === 'preskoci') {
     const c = cekaSe(soba);
     if (ja !== domacin(soba, ctx.prisutni) || ctx.prisutni.has(c) || !(ctx.odsutanMs >= 60000)) return ne;
-    if (P.faza === 'karta') R.daj(P, soba.ploca, P.karte[P.na][Math.floor(ctx.rnd() * P.karte[P.na].length)]);
-    else P.faza = 'predah';
+    P.faza = 'predah';
     return zavrsi({ vrsta: 'preskok', tko: c });
-  }
-  if (m.t === 'daj') {
-    if (P.faza !== 'karta' || ja !== cekaSe(soba)) return ne;
-    const ishod = R.daj(P, soba.ploca, m.karta);
-    return ishod ? zavrsi({ vrsta: 'daj', tko, karta: m.karta, ishod }) : ne;
   }
   if (ja !== P.na) return ne;
   if (m.t === 'zavrti') {

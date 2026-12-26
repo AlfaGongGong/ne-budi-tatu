@@ -28,7 +28,7 @@ assert(!JSON.stringify(L.pogled(soba, 0, prisutni)).includes('t4'));
 /* jedan potez onoga na koga se ceka */
 const korak = () => {
   const ja = L.cekaSe(soba), f = soba.P.faza;
-  const m = f === 'mir' ? { t: 'zavrti' } : f === 'vuci' ? { t: 'pomakni' } : f === 'karta' ? { t: 'daj', karta: soba.P.karte[soba.P.na][0] } : { t: 'pritisni' };
+  const m = f === 'mir' ? { t: 'zavrti' } : f === 'vuci' ? { t: 'pomakni' } : { t: 'pritisni' };
   const r = L.potez(soba, ja, m, ctx);
   assert(r.dogadjaj, f + ': ' + r.greska);
 };

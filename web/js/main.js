@@ -136,7 +136,8 @@
     e = -1; stanje = 'povratak'; N.zakljucano = false; Z.smiri();
     const h = hod[na]; h.polje = h.do_ = 0; h.t = 0;
     let_ = { od: soba.figure[na].position.clone(), u: 0 };
-    poruka(IMENA[na] + ' se vraća na START', 2400);
+    const u = uzeto; uzeto = null;
+    poruka(IMENA[na] + (u && u.od >= 0 ? ' uzima karticu ' + SLIKE[u.stvar] + ' i vraća se na START' : ' se vraća na START'), 3200);
   }
   function prasak() {
     e = 0; trzaj = 1; tamaCilj = 0; tamaSad = 0; bljesni('#fff'); Z.prasak(); eksplozija();
@@ -145,8 +146,10 @@
     if (navigator.vibrate) navigator.vibrate([400, 80, 200, 80, 600]);
     kasnije(5.5, povratak);
   }
-  function probudi() {
+  let uzeto = null;
+  function probudi(o) {
     if (stanje === 'budjenje') return;
+    uzeto = o || null;
     stanje = 'budjenje'; zadatak = 0; red.length = 0; N.zakljucano = true; prsti.clear();
     Z.tisina(); zaprati(); tamaCilj = 0.9; budnost = 0.6; vire = 0.6; gledajTatu(26); dugmad(); kasnije(0.6, prasak);
   }
@@ -165,7 +168,7 @@
     if (slucajno() < 0.45) kasnije(traje * (0.3 + slucajno() * 0.35), () => { vire = 0.45; Z.skripa(); });
     poruka('. . .', traje * 1000); dugmad();
     kasnije(traje, () => {
-      if (o.budi) return probudi();
+      if (o.budi) return probudi(o);
       zadatak = o.jos;
       if (!zadatak) return olaksanje();
       stanje = 'zadatak'; poruka('Još spava... još ' + zadatak + '×', 1700); dugmad();
@@ -177,18 +180,8 @@
     if (o.tip === 'cilj') { N.frizider.rotation.y = -1.9; pobjeda(na); return dugmad(); }
     spremi();
     if (o.tip === 'buka') return buci(o.buka);
-    if (o.tip === 'karta') return pitaj(o.vl);
-    if (o.tip !== 'mirno') poruka(o.tip === 'tvoja' ? 'Tvoja kartica, tata spava!' : 'Ničija kartica, sigurno!', 2000);
+    if (o.tip !== 'mirno') poruka(o.tip === 'tvoja' ? 'Imaš tu karticu, siguran si!' : 'Ničija kartica, sigurno!', 2000);
     stanje = 'predah'; kasnije(1.2, krajPoteza); dugmad();
-  }
-  function pitaj(vl) {
-    stanje = 'karta'; dugmad();
-    if (mreza && mreza.ja !== vl) return poruka(IMENA[vl] + ' bira karticu…', 4000);
-    biraj(IMENA[vl] + ', koju karticu tražiš?', P.karte[na], k => {
-      if (mreza) { stanje = 'salje'; return mreza.salji({ t: 'daj', karta: k }); }
-      const o = R.daj(P, PL, k); if (!o) return;
-      spremi(); buci(o.buka);
-    });
   }
   function buci(buka) {
     stanje = 'priprema'; igre[P.polje[na]] = 0.001; Z.predmet(buka[0]); poruka('BUKA!', 1400, true); trzaj = 0.3; dugmad();
@@ -258,13 +251,11 @@
       poruka(mojPotez() ? 'Psst! Pritisni budilnik ' + zadatak + '×' : IMENA[na] + ' pritišće budilnik', 2200); dugmad();
     } else if (P.faza === 'kraj') {
       pobjeda(na);
-    } else if (P.faza === 'karta') {
-      pitaj(R.vlasnik(P, soba.buke[P.polje[na]][0]));
     } else { stanje = 'mir'; dugmad(); }
   };
 
   /* NBT-MREZA: poruke posluzitelja prikazuju se redom, kad prikaz bude spreman */
-  const CEKA = { zavrti: 'mir', pomak: 'vuci', daj: 'karta', pritisak: 'zadatak' };
+  const CEKA = { zavrti: 'mir', pomak: 'vuci', pritisak: 'zadatak' };
   const uskladi = s => { ocisti(); nastavi(JSON.parse(JSON.stringify(s))); };
   const obradi = () => {
     if (!mreza || !cekaju.length) return;
@@ -277,7 +268,6 @@
       cekaju.shift(); const poslao = stanje === 'salje'; P = s; karte = P.karte; na = d.tko;
       if (v === 'zavrti') vrti(d);
       else if (v === 'pritisak') kuca(d);
-      else if (v === 'daj') { zatvori(); buci(d.ishod.buka); }
       else {
         mreza.ishod = d.ishod;
         if (poslao) stigao();
@@ -341,7 +331,7 @@
     const p = prozor('Tko igra? Svatko dodirne svoju boju.', []);
     IMENA.forEach((ime, i) => { const b = document.createElement('button'); b.textContent = ime; if (N.slike && N.slike[i]) { const s = new Image(); s.src = N.slike[i]; s.style.cssText = 'display:block;width:72px;height:90px;margin:0 auto'; b.prepend(s); b.style.fontSize = '18px'; b.style.color = '#2a1530'; } b.style.background = BOJA[i]; b.style.opacity = 0.4; b.onclick = () => { const k = odabrani.indexOf(i); k < 0 ? odabrani.push(i) : odabrani.splice(k, 1); b.style.opacity = k < 0 ? 1 : 0.4; }; p.lastChild.appendChild(b); });
     const kreni = document.createElement('button'); kreni.textContent = '▶ Igraj'; p.appendChild(kreni);
-    const kako = document.createElement('button'); kako.textContent = '❓ Kako se igra'; kako.style.cssText = 'font-size:18px;background:#fff4d6;color:#2a1530'; kako.onclick = () => N.pravila(); const par = document.createElement('div'); par.style.alignItems = 'center'; par.append(kreni, kako); p.appendChild(par);
+    const kako = document.createElement('button'); kako.textContent = '❓ Kako se igra'; kako.style.cssText = 'font-size:18px;background:#fff4d6;color:#2a1530'; kako.onclick = () => N.pravila(); const par = document.createElement('div'); par.style.alignItems = 'center'; const pisana = document.createElement('button'); pisana.textContent = '📜 Pravila'; pisana.style.cssText = kako.style.cssText; pisana.onclick = () => N.tekstPravila(); par.append(kreni, kako, pisana); p.appendChild(par);
     kreni.onclick = () => {
       if (odabrani.length < 2) return;
       P = R.nova(odabrani, sveStvari(), slucajno); igraci = P.igraci; na = P.na; karte = P.karte; soba.figure.forEach((f, i) => { f.visible = igraci.includes(i); });
@@ -385,8 +375,8 @@
     b.innerHTML = '<span class="soba">' + SOBE_K[s][0] + '</span><span class="lice"><span class="kut" style="left:5px;top:4px">⭐</span><span class="slika">' + SLIKE[k] + '</span><span class="kut" style="right:5px;bottom:4px">💤</span></span><span class="ime">' + ime + '</span>';
     return b;
   };
-  let ploca = null, biranje = false;
-  const zatvori = () => { if (ploca) ploca.remove(); ploca = null; biranje = false; el('traka').style.display = ''; };
+  let ploca = null;
+  const zatvori = () => { if (ploca) ploca.remove(); ploca = null; el('traka').style.display = ''; };
   const otvori = (naslov, moze) => {
     zatvori();
     ploca = document.createElement('div'); ploca.id = 'ploca';
@@ -398,13 +388,7 @@
     el('traka').style.display = 'none'; document.body.appendChild(ploca);
     return ploca.querySelector('.tijelo');
   };
-  const biraj = (naslov, popis, odabrano) => {
-    const red = document.createElement('div'); red.className = 'red';
-    otvori(naslov, false).appendChild(red); biranje = true;
-    popis.forEach(k => { const b = kartica(k); b.onclick = () => { zatvori(); odabrano(k); }; red.appendChild(b); });
-  };
   const pregled = () => {
-    if (biranje) return;
     const tijelo = otvori('Kartice igrača', true);
     igraci.forEach(i => {
       const h = document.createElement('div'), red = document.createElement('div');
@@ -483,7 +467,13 @@
     setTimeout(() => {
       if (moja !== verzija) return;
       p.remove(); boja.style.background = boje[o.k]; boja.style.display = 'block';
-      if (o.crno) { stanje = 'predah'; poruka('Crno: preskačeš krug!', 2000, true); return kasnije(2, () => { boja.style.display = 'none'; krajPoteza(); }); }
+      if (o.crno) {
+        const h = hod[na], bio = h.polje > 0;
+        poruka(bio ? 'Crno: natrag na START!' : 'Crno: ostaješ na startu', 2400, true); Z.smiri();
+        if (!bio) { stanje = 'predah'; return kasnije(2, () => { boja.style.display = 'none'; krajPoteza(); }); }
+        stanje = 'povratak'; h.polje = h.do_ = h.t = 0; let_ = { od: soba.figure[na].position.clone(), u: 0 };
+        return kasnije(2, () => { boja.style.display = 'none'; });
+      }
       meta = o.meta; promasaji = 0; stanje = 'vuci'; if (mojPotez()) zaprati(); gledajIgraca(na);
       poruka(mojPotez() ? 'Odvuci figuru na to polje' : IMENA[na] + ' pomiče figuru', 2200); dugmad();
     }, 3600);

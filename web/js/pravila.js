@@ -107,7 +107,7 @@
         });
         natpis('Probaj odabrati 👆');
       }],
-      ['Kartice', '16 kartica s bučnim stvarima dijeli se <b>jednako</b>, a višak ostaje sa strane. Svi ih vide: tipka <b>🃏</b>.', () => {
+      ['Kartice', '16 kartica s bučnim stvarima dijeli se <b>jednako</b>, a višak ostaje sa strane. Tvoja kartica te <b>štiti</b> na tom polju. Tipka <b>🃏</b>.', () => {
         stavi(20, 74, '<b>Ana</b>'); stavi(80, 74, '<b>Leo</b>');
         const spil = ['🥁', '🐶', '🍲', '🏺', '🤖', '📺'].map((s, i) => { const k = stavi(50, 28, s, 'kart'); k.style.marginTop = -i * 3 + 'px'; return k; });
         gumb(50, 88, '🃏 Podijeli', b => {
@@ -116,7 +116,7 @@
           kasnije(2500, () => { b.disabled = false; });
         });
       }],
-      ['Zavrti kotač', 'Kad si na redu, pritisni <b>🎡 Zavrti</b>. Kotač daje boju. Ako padne <b>crna</b>, preskačeš krug.', () => {
+      ['Zavrti kotač', 'Kad si na redu, pritisni <b>🎡 Zavrti</b>. Kotač daje boju. Ako padne <b>crna</b>, vraćaš se na <b>START</b>.', () => {
         const boje = BOJE.concat('#111111');
         const k = stavi(50, 46, '', ''); k.style.cssText += 'width:210px;height:210px;border-radius:50%;border:8px solid #fff4d6;transition:rotate 2.4s cubic-bezier(.15,.7,.15,1);background:conic-gradient(' + boje.map((b, i) => b + ' ' + i * 60 + 'deg ' + (i + 1) * 60 + 'deg').join(',') + ')';
         const s = stavi(50, 46, '▼'); s.style.cssText += 'margin-top:-118px;font-size:34px;text-shadow:0 2px 0 #2a1530';
@@ -126,10 +126,10 @@
           const r = Math.floor(Math.random() * 6);
           kut += 1440 - (kut % 360) + 360 - (r + 0.5) * 60; k.style.rotate = kut + 'deg';
           for (let i = 0; i < 10; i++) kasnije(i * i * 24, klik);
-          kasnije(2500, () => { b.disabled = false; natpis(r === 5 ? 'Crna: preskačeš krug!' : 'Pala je ' + IMENA_BOJA[r] + '!'); });
+          kasnije(2500, () => { b.disabled = false; natpis(r === 5 ? 'Crna: natrag na START!' : 'Pala je ' + IMENA_BOJA[r] + '!'); });
         });
       }],
-      ['Povuci figuru', 'Prstom odvuci svoju figuru na <b>prvo sljedeće polje te boje</b>. Ako te boje više nema ispred tebe, ideš ravno do frižidera.', () => {
+      ['Povuci figuru', 'Prstom odvuci svoju figuru na <b>prvo slobodno polje te boje</b>. Ako takvog više nema ispred tebe, ideš ravno do Duginog frižidera.', () => {
         const mjesta = [[14, 68], [33, 46], [52, 62], [68, 38], [86, 56]];
         const polja = mjesta.map(([x, y], i) => krug(x, y, BOJE[i]));
         const meta = polja[3]; meta.classList.add('puls');
@@ -148,26 +148,17 @@
           } else { f.style.left = '14%'; f.style.top = '63%'; ton(160, 0.25, 'square'); natpis('Nije to polje, probaj opet'); }
         };
       }],
-      ['Bučna stvar', 'Staneš na stvar čiju karticu ima <b>drugi igrač</b>? On bira jednu tvoju karticu, daš mu je i nastaje <b>BUKA</b>. Tvoja ili ničija stvar je sigurna.', () => {
-        krug(50, 24, '#ffd23f', '🥁').style.scale = 1.6;
-        stavi(50, 37, '🧒', 'fig'); stavi(18, 82, '<b>Ti</b>'); stavi(80, 82, '<b>Leo</b>');
-        const leo = stavi(80, 66, '🥁', 'kart');
-        natpis('');
-        const upit = stavi(50, 52, 'Leo, koju karticu tražiš? 👇');
-        upit.style.whiteSpace = 'nowrap';
-        const moje = ['🐶', '🏺'].map((s, i) => stavi(14 + i * 17, 66, s, 'kart puls'));
-        moje.forEach(k => k.onclick = () => {
-          moje.forEach(m => { m.onclick = null; m.classList.remove('puls'); }); upit.remove(); klik();
-          k.style.left = '62%'; k.style.zIndex = 2; leo.style.left = '86%';
-          kasnije(700, () => {
-            const b = stavi(50, 52, '<b style="font-size:44px;color:#ff5d5d;text-shadow:0 4px 0 #2a1530">BUKA!</b>');
-            b.animate([{ scale: 0 }, { scale: 1.4 }, { scale: 1 }], 500);
-            [0, 0.16, 0.32, 0.48].forEach(d => ton(160, 0.14, 'sine', d, 70));
+      ['Bučna stvar', 'Staneš na polje sa slikom i brojem? Ako <b>imaš tu karticu</b>, siguran si. Ako je nemaš, pritisni <b>⏰</b> toliko puta koliko piše.', () => {
+        krug(50, 26, '#ffd23f', '🥁').style.scale = 1.8;
+        stavi(50, 40, '<b style="font-size:30px">3</b>'); stavi(50, 56, '🧒', 'fig');
+        const da = gumb(30, 80, '🥁 Imam', () => { bravo(); natpis('Siguran si! ⭐'); }),
+          ne = gumb(70, 80, '🚫 Nemam', () => {
+            [0, 0.16, 0.32, 0.48].forEach(d => ton(160, 0.14, 'sine', d, 70)); natpis('BUKA! Pritisni ⏰ 3 puta');
             scena.animate([{ translate: '0' }, { translate: '-9px' }, { translate: '9px' }, { translate: '0' }], { duration: 180, iterations: 4 });
           });
-        });
+        da.style.whiteSpace = ne.style.whiteSpace = 'nowrap'; natpis('Probaj oboje 👆');
       }],
-      ['Budilnik', 'Poslije buke pritisni <b>⏰</b> onoliko puta koliko piše na polju. Tata se može probuditi <b>bilo kad</b>, a onda ideš na START. Izdržiš li, tata spava dalje.', () => {
+      ['Budilnik', 'Poslije buke pritisni <b>⏰</b> onoliko puta koliko piše na polju. Ako se tata probudi, <b>uzimaš tu karticu</b> od vlasnika i ideš na START. Izdržiš li, ostaješ na polju.', () => {
         const d = tata(36);
         let jos = 3, ceka = false;
         const b = gumb(50, 74, '⏰ Pritisni (još 3)', () => {
@@ -177,7 +168,7 @@
           kasnije(1100, () => {
             ceka = false;
             if (Math.random() < 0.15) {
-              jos = 0; d.budan(true); natpis('TATA SE PROBUDIO! Natrag na START 🏃'); b.textContent = '🔁 Opet';
+              jos = 0; d.budan(true); natpis('PROBUDIO SE! Uzmi karticu i na START 🏃'); b.textContent = '🔁 Opet';
               d.animate([{ rotate: '0deg' }, { rotate: '-9deg' }, { rotate: '9deg' }, { rotate: '0deg' }], { duration: 220, iterations: 6 });
               ton(150, 1.2, 'sawtooth', 0, 40); if (navigator.vibrate) navigator.vibrate([250, 80, 250]);
             } else if (--jos) { natpis('Još spava... 😴'); b.textContent = '⏰ Pritisni (još ' + jos + ')'; }
