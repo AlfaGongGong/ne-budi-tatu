@@ -56,5 +56,6 @@ assert.deepStrictEqual(L.vitrina({ 4: 1, 6: 2 }, 6), { 4: 1, 6: 3 });
 assert.deepStrictEqual(L.vitrina({ 4: 1 }, 0), { 4: 1 });
 assert.strictEqual(L.reakcija(soba, { figura: 4 }, { r: 2 }, 5000).ime, 'Dani');
 assert.strictEqual(L.reakcija(soba, { figura: 4, rt: 4000 }, { r: 2 }, 5000), null);
+assert.strictEqual(L.reakcija(soba, { figura: 4 }, { r: 8 }, 5000).r, 8);
 assert.strictEqual(L.reakcija(soba, { figura: 4 }, { r: 9 }, 5000), null);
 console.log('Test soba: OK');

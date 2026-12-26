@@ -24,17 +24,26 @@
   });
 
   /* brze reakcije u igri preko interneta */
-  const ZNAKOVI = ['🤫', '😂', '👏', '😱'];
+  const ZNAKOVI = ['🤫', '😂', '👏', '😱', '😜', '😏', '🤭', '🐌', '🥱']; /* NBT-PROVOKE: od petog su za bockanje */
   let traka = null, posalji = null;
   const mreza = salji => {
     posalji = salji;
     if (traka) return;
     traka = el('div', '', 'position:fixed;left:0;right:0;bottom:88px;display:flex;gap:10px;justify-content:center;z-index:4;pointer-events:none'); traka.id = 'reakcije';
+    const red = () => el('div', '', 'display:flex;gap:8px;justify-content:center;pointer-events:none');
+    const dolje = red(), bockanje = red();
+    bockanje.style.display = 'none'; bockanje.id = 'bockanje';
+    const tipka = (z, boja) => el('button', z, 'pointer-events:auto;font-size:24px;padding:5px 8px;background:' + boja);
     ZNAKOVI.forEach((z, i) => {
-      const b = el('button', z, 'pointer-events:auto;font-size:24px;padding:5px 10px;background:#fff4d6');
-      b.onclick = () => posalji({ t: 'reakcija', r: i });
-      traka.appendChild(b);
+      const b = tipka(z, i < 4 ? '#fff4d6' : '#ffb3c1');
+      b.onclick = () => { posalji({ t: 'reakcija', r: i }); bockanje.style.display = 'none'; };
+      (i < 4 ? dolje : bockanje).appendChild(b);
     });
+    const vrag = tipka('😈', '#ff6b7d'); vrag.title = 'Bockanje';
+    vrag.onclick = () => { bockanje.style.display = bockanje.style.display === 'none' ? 'flex' : 'none'; };
+    dolje.appendChild(vrag);
+    traka.style.flexDirection = 'column';
+    traka.append(bockanje, dolje);
     document.body.appendChild(traka);
   };
   const lokalno = () => { if (traka) traka.remove(); traka = null; };

@@ -91,10 +91,10 @@ const pogled = (soba, ja, prisutni) => ({
   P: soba.P && Object.assign({}, soba.P, { sansa: undefined })
 });
 
-/* brza reakcija: jedan od 4 znaka, najvise jedna u 1,5 s po uredjaju */
+/* brza reakcija: jedan od 9 znakova, najvise jedna u 1,5 s po uredjaju */
 const reakcija = (soba, a, m, sada) => {
   const i = soba.igraci.find(x => x.figura === a.figura);
-  if (!i || ![0, 1, 2, 3].includes(m.r) || sada - (a.rt || 0) < 1500) return null;
+  if (!i || ![0, 1, 2, 3, 4, 5, 6, 7, 8].includes(m.r) || sada - (a.rt || 0) < 1500) return null;
   return { t: 'reakcija', tko: a.figura, ime: i.ime, r: m.r };
 };
 
