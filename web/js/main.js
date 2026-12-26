@@ -149,7 +149,7 @@
   }
   function stigao(i, h) {
     const buka = soba.buke[h.polje];
-    if (h.polje === soba.polja.length - 1) { N.frizider.rotation.y = -1.9; poruka(IMENA[i] + ' je POBIJEDIO!', 60000, true); stanje = 'kraj'; return dugmad(); }
+    if (h.polje === soba.polja.length - 1) { N.frizider.rotation.y = -1.9; stanje = 'kraj'; pobjeda(i); return dugmad(); }
     const vl = buka ? karte.findIndex(k => k && k.includes(buka[0])) : -1;
     if (!buka || vl < 0 || vl === i) {
       if (buka) poruka(vl === i ? 'Tvoja kartica, tata spava!' : 'Ničija kartica, sigurno!', 2000);
@@ -167,6 +167,40 @@
       stanje = 'zadatak'; zadatak = ukupno = buka[1]; Z.napni(0.2); tamaCilj = 0.35; gledajTatu(34); budnost = 0.7;
       poruka('Psst! Pritisni budilnik ' + zadatak + '×', 2200); dugmad();
     });
+  }
+
+  /* NBT-OPET: slavlje za pobjednika i nova partija */
+  const vrata = N.frizider.rotation.y;
+  function pobjeda(i) {
+    stanje = 'kraj'; zatvori(); Z.olaksanje(); bljesni('rgba(255,210,63,.6)'); gledajIgraca(i);
+    poruka(IMENA[i] + ' pobjeđuje! 🎉', 2200, true);
+    kasnije(2.4, () => {
+      const w = document.createElement('div'); w.id = 'slavlje';
+      w.style.cssText = 'position:fixed;inset:0;z-index:100;overflow:hidden;background:#141233cc;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center';
+      const n = document.createElement('div');
+      n.textContent = IMENA[i] + ' pobjeđuje!';
+      n.style.cssText = "font:40px 'Luckiest Guy','Baloo 2',cursive;color:#ffd23f;text-shadow:0 4px 0 #2a1530";
+      const slika = document.createElement(N.slike && N.slike[i] ? 'img' : 'div');
+      if (slika.tagName === 'IMG') slika.src = N.slike[i]; else slika.textContent = '🏆';
+      slika.style.cssText = 'width:200px;height:250px;font-size:120px';
+      const b = document.createElement('button'); b.textContent = '🔁 Igraj opet'; b.style.cssText = 'font-size:26px;position:relative;z-index:2';
+      b.onclick = () => { w.remove(); novaIgra(); };
+      w.append(n, slika, b); document.body.appendChild(w);
+      slika.animate([{ transform: 'translateY(0) rotate(-6deg)' }, { transform: 'translateY(-24px) rotate(6deg)' }], { duration: 500, iterations: Infinity, direction: 'alternate' });
+      for (let k = 0; k < 60; k++) {
+        const s = document.createElement('i');
+        s.style.cssText = 'position:absolute;top:-20px;width:10px;height:16px;pointer-events:none;left:' + Math.random() * 100 + '%;background:' + BOJA[k % 7];
+        w.appendChild(s);
+        s.animate([{ transform: 'translateY(0) rotate(0deg)' }, { transform: 'translateY(' + (innerHeight + 40) + 'px) rotate(' + (360 + Math.random() * 720) + 'deg)' }], { duration: 2000 + Math.random() * 2500, delay: Math.random() * 2000, iterations: Infinity });
+      }
+    });
+  }
+  function novaIgra() {
+    zatvori(); red.length = 0; vuca = null; prsti.clear(); N.zakljucano = false; Z.smiri();
+    N.frizider.rotation.y = vrata; boja.style.display = 'none'; el('poruka').classList.remove('da');
+    sansa = novaDubina(); stanje = 'mir'; zadatak = ukupno = promasaji = 0; tamaCilj = 0; let_ = null;
+    soba.figure.forEach((f, i) => { hod[i].polje = hod[i].do_ = hod[i].t = 0; f.position.copy(mjesto(i, 0)); f.rotation.y = 0; });
+    igraci = [0, 1, 2, 3]; na = 0; karte = Array.from({ length: 7 }, () => []); dugmad(); izbor();
   }
 
   el('budilnik').onclick = pritisak;
@@ -437,5 +471,5 @@
     crtac.render(scena, kam); requestAnimationFrame(okvir);
   }
   okvir();
-  N.proba = { polja: soba.polja, buke: soba.buke, probudi, predmet: i => { igre[i] = 0.001; }, kamera: (x, z, d) => { leti = null; cilj.set(x, 0, z); dalj = d; namjesti(); } };
+  N.proba = { pobjeda, polja: soba.polja, buke: soba.buke, probudi, predmet: i => { igre[i] = 0.001; }, kamera: (x, z, d) => { leti = null; cilj.set(x, 0, z); dalj = d; namjesti(); } };
 })(window.NBT);
