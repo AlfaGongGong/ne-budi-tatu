@@ -23,7 +23,10 @@ export default {
 };
 
 export class Soba {
-  constructor(ctx) { this.ctx = ctx; }
+  constructor(ctx) {
+    this.ctx = ctx;
+    ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
+  }
 
   async fetch() {
     const [van, unutra] = Object.values(new WebSocketPair());

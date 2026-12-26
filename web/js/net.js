@@ -10,7 +10,7 @@
     history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : ''));
   }
   const kljuc = () => mem.get('nbt-kljuc');
-  let kod = q.get('soba'), ws = null, upis = null, ekran = null, usao = false, stop = false, tajmer = 0, skok = null;
+  let kod = q.get('soba'), ws = null, upis = null, ekran = null, usao = false, stop = false, tajmer = 0, skok = null, ponovo = 0, zadnji = 0, sakriveno = 0;
 
   const novo = (tag, tekst, css) => { const x = document.createElement(tag); if (tekst) x.textContent = tekst; if (css) x.style.cssText = css; return x; };
   const gumb = (tekst, fn) => { const b = novo('button', tekst); b.onclick = fn; return b; };
@@ -19,16 +19,28 @@
   const kako = () => gumb('❓ Kako se igra', () => N.pravila());
   const salji = m => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(m)); else N.veza.greska(); };
 
+  /* NBT-VEZA: mrtva veza se otkrije i obnovi sama */
   const spoji = () => {
-    stop = false; usao = false;
-    ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/api/soba/' + kod);
-    ws.onopen = () => {
+    stop = false; usao = false; clearTimeout(ponovo); zadnji = Date.now();
+    const w = ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/api/soba/' + kod);
+    w.onopen = () => {
+      if (w !== ws) return;
       const k = kljuc(), t = mem.get('nbt-soba-' + kod);
       salji(k ? { t: 'udji', kljuc: k, ploca: N.veza.ploca } : t ? { t: 'udji', tajna: t } : Object.assign({ t: 'udji' }, upis));
     };
-    ws.onmessage = e => primi(JSON.parse(e.data));
-    ws.onclose = () => { if (!stop) { N.veza.javi('Veza je pukla, spajam ponovno…'); setTimeout(spoji, 2500); } };
+    w.onmessage = e => { if (w !== ws) return; zadnji = Date.now(); if (e.data !== 'pong') primi(JSON.parse(e.data)); };
+    w.onclose = () => { if (w !== ws || stop) return; N.veza.javi('Veza je pukla, spajam ponovno…'); ponovo = setTimeout(spoji, 2500); };
   };
+  const obnovi = () => { if (!ws || stop) return; const w = ws; ws = null; w.close(); spoji(); };
+  setInterval(() => {
+    if (!ws || stop) return;
+    if (Date.now() - zadnji > 45000) obnovi(); else if (ws.readyState === 1) ws.send('ping');
+  }, 15000);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { sakriveno = Date.now(); return; }
+    if (ws && (ws.readyState > 1 || Date.now() - sakriveno > 5000)) obnovi();
+  });
+  window.addEventListener('online', obnovi);
 
   function primi(m) {
     if (m.t === 'usao') { usao = true; mem.set('nbt-soba-' + kod, m.tajna); N.veza.spoji(m.ja, salji); return; }

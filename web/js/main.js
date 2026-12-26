@@ -29,7 +29,14 @@
     /* sjene prate pogled */
     mj.target.position.copy(cilj); mj.position.set(cilj.x + 10, 26, cilj.z + 6);
   }
-  const poleti = (x, z, d) => { leti = { v: new T.Vector3(x, 0, z), d: d || dalj }; };
+  /* NBT-PRATI: preko interneta svatko gleda sto zeli; rucni pomak gasi pracenje */
+  let prati = true;
+  const tipkaPrati = document.createElement('button'); tipkaPrati.id = 'prati'; tipkaPrati.textContent = '🎯 Prati';
+  tipkaPrati.style.cssText = 'position:fixed;left:10px;top:136px;z-index:20;display:none;padding:8px 12px';
+  document.body.appendChild(tipkaPrati);
+  const zaprati = () => { prati = true; tipkaPrati.style.display = 'none'; };
+  const odvoji = () => { if (!mreza) return; prati = false; leti = null; tipkaPrati.style.display = 'block'; };
+  const poleti = (x, z, d) => { if (prati) leti = { v: new T.Vector3(x, 0, z), d: d || dalj }; };
   function velicina() {
     crtac.setSize(innerWidth, innerHeight, false); kam.aspect = innerWidth / innerHeight; kam.updateProjectionMatrix();
     dalj = kam.aspect < 1 ? 62 : 48; namjesti();
@@ -44,6 +51,7 @@
     if (vuca && vuca.id === e.pointerId) { vuca.x = e.clientX; vuca.y = e.clientY; return; }
     const p = prsti.get(e.pointerId); if (!p) return;
     const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
+    if (Math.abs(dx) + Math.abs(dy) > 3) odvoji();
     if (prsti.size === 1) {
       const k = dalj * 0.65 / innerHeight;
       cilj.x -= (dx * Math.cos(kut) + dy * Math.sin(kut) / Math.sin(NAGIB)) * k;
@@ -55,7 +63,7 @@
     namjesti();
   });
   ['pointerup', 'pointercancel'].forEach(t => c.addEventListener(t, e => { pusti(e); prsti.delete(e.pointerId); }));
-  c.addEventListener('wheel', e => { e.preventDefault(); if (N.zakljucano) return; dalj *= e.deltaY > 0 ? 1.1 : 0.9; namjesti(); }, { passive: false });
+  c.addEventListener('wheel', e => { e.preventDefault(); if (N.zakljucano) return; odvoji(); dalj *= e.deltaY > 0 ? 1.1 : 0.9; namjesti(); }, { passive: false });
 
   /* potez: mir -> hod -> (zadatak <-> cekanje) -> predah -> mir; budjenje -> povratak */
   const IMENA = ['Crveni', 'Plavi', 'Zeleni', 'Žuti', 'Dani', 'Ira', 'Jasa'], BOJA = ['#ff4f6d', '#2f9bff', '#3fd16a', '#ffd23f', '#a9bd62', '#ff7fd0', '#b9bfd1'];
@@ -105,7 +113,7 @@
     b.classList.toggle('kuca', stanje === 'zadatak');
   };
   const dalje = () => { if (!mreza) R.sljedeci(P); na = P.na; };
-  const krajPoteza = () => { dalje(); poredaj(); spremi(); stanje = 'mir'; dugmad(); gledajIgraca(na); if (mreza && mojPotez()) poruka('Ti si na redu!', 1800); };
+  const krajPoteza = () => { dalje(); poredaj(); spremi(); stanje = 'mir'; dugmad(); if (mojPotez()) zaprati(); gledajIgraca(na); if (mreza && mojPotez()) poruka('Ti si na redu!', 1800); };
 
   /* perje i sareni komadi koji izlete iz kreveta */
   const komadi = [];
@@ -140,7 +148,7 @@
   function probudi() {
     if (stanje === 'budjenje') return;
     stanje = 'budjenje'; zadatak = 0; red.length = 0; N.zakljucano = true; prsti.clear();
-    Z.tisina(); tamaCilj = 0.9; budnost = 0.6; vire = 0.6; gledajTatu(26); dugmad(); kasnije(0.6, prasak);
+    Z.tisina(); zaprati(); tamaCilj = 0.9; budnost = 0.6; vire = 0.6; gledajTatu(26); dugmad(); kasnije(0.6, prasak);
   }
   function pritisak() {
     if (stanje !== 'zadatak' || !mojPotez()) return;
@@ -218,7 +226,7 @@
     });
   }
   function ocisti() {
-    verzija++; zatvori(); red.length = 0; vuca = null; prsti.clear(); N.zakljucano = false; Z.smiri();
+    verzija++; zaprati(); zatvori(); red.length = 0; vuca = null; prsti.clear(); N.zakljucano = false; Z.smiri();
     document.querySelectorAll('#slavlje,.kotac').forEach(x => x.remove());
     N.frizider.rotation.y = vrata; boja.style.display = 'none'; el('poruka').classList.remove('da');
     stanje = 'mir'; zadatak = ukupno = promasaji = 0; tamaCilj = 0; e = -1; let_ = null;
@@ -241,13 +249,13 @@
     P = s; if (P.faza === 'predah') R.sljedeci(P);
     igraci = P.igraci; na = P.na; karte = P.karte;
     soba.figure.forEach((f, i) => { f.visible = igraci.includes(i); hod[i].polje = hod[i].do_ = P.polje[i]; hod[i].t = 0; f.rotation.y = 0; });
-    poredaj(); spremi(); gledajIgraca(na);
+    poredaj(); spremi(); if (mojPotez()) zaprati(); gledajIgraca(na);
     if (P.faza === 'vuci') {
       meta = P.meta; promasaji = 0; stanje = 'vuci'; boja.style.background = css(N.BOJE[P.k]); boja.style.display = 'block';
-      poruka('Odvuci figuru na to polje', 2200); dugmad();
+      poruka(mojPotez() ? 'Odvuci figuru na to polje' : IMENA[na] + ' pomiče figuru', 2200); dugmad();
     } else if (P.faza === 'zadatak') {
       stanje = 'zadatak'; zadatak = P.zadatak; ukupno = P.ukupno; Z.napni(0.2); tamaCilj = 0.35; gledajTatu(34);
-      poruka('Psst! Pritisni budilnik ' + zadatak + '×', 2200); dugmad();
+      poruka(mojPotez() ? 'Psst! Pritisni budilnik ' + zadatak + '×' : IMENA[na] + ' pritišće budilnik', 2200); dugmad();
     } else if (P.faza === 'kraj') {
       pobjeda(na);
     } else if (P.faza === 'karta') {
@@ -295,7 +303,7 @@
   };
   N.veza = {
     ploca: { polja: PL.polja, boje: PL.boje, buke: Object.fromEntries(Object.entries(PL.buke).map(([k, v]) => [k, [v[0], v[1]]])) },
-    spoji: (ja, salji) => { mreza = { ja, salji, domacin: false, ishod: null }; cekaju.length = 0; P = null; },
+    spoji: (ja, salji) => { ocisti(); mreza = { ja, salji, domacin: false, ishod: null }; cekaju.length = 0; P = null; },
     domacin: da => { if (mreza) mreza.domacin = da; },
     imena: popis => {
       popis.forEach(x => imenuj(x.figura, x.ime));
@@ -476,7 +484,7 @@
       if (moja !== verzija) return;
       p.remove(); boja.style.background = boje[o.k]; boja.style.display = 'block';
       if (o.crno) { stanje = 'predah'; poruka('Crno: preskačeš krug!', 2000, true); return kasnije(2, () => { boja.style.display = 'none'; krajPoteza(); }); }
-      meta = o.meta; promasaji = 0; stanje = 'vuci'; gledajIgraca(na);
+      meta = o.meta; promasaji = 0; stanje = 'vuci'; if (mojPotez()) zaprati(); gledajIgraca(na);
       poruka(mojPotez() ? 'Odvuci figuru na to polje' : IMENA[na] + ' pomiče figuru', 2200); dugmad();
     }, 3600);
   }
@@ -511,7 +519,8 @@
     R.pomakni(P); stigao(na, h);
   };
 
-  el('karta').onclick = () => { if (!N.zakljucano) poleti(0, 0, kam.aspect < 1 ? 190 : 108); };
+  el('karta').onclick = () => { if (N.zakljucano) return; odvoji(); leti = { v: new T.Vector3(0, 0, 0), d: kam.aspect < 1 ? 190 : 108 }; };
+  tipkaPrati.onclick = () => { zaprati(); if (stanje === 'zadatak' || stanje === 'cekanje') gledajTatu(34); else gledajIgraca(na); };
   el('glazba').onclick = ev => {
     if (Z.ukljucen) Z.ugasi(); else Z.pokreni();
     ev.target.textContent = Z.ukljucen ? '🔊' : '🔇';

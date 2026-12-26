@@ -211,6 +211,16 @@
           b.style.padding = '5px 12px';
         });
         const natpisTipke = stavi(50, 57, ''); natpisTipke.style.cssText += 'font-weight:bold;white-space:nowrap;color:#ffd23f';
+      }],
+      ['Igra s više uređaja', 'Dani, Ira i Jasa otvore svoju poveznicu, dodirnu <b>🌐 Nova soba</b> pa <b>📨 Pozovi</b>. Gost otvori poziv, upiše ime i odabere figuricu. Strelica <b>TI</b> je tvoja figura, a <b>🎯 Prati</b> vraća pogled na igru.', () => {
+        const a = stavi(22, 36, '📱'), b = stavi(78, 36, '📱'); a.style.fontSize = b.style.fontSize = '64px';
+        const pismo = stavi(30, 36, '📨'); pismo.style.fontSize = '34px';
+        const g = gumb(50, 72, '📨 Pozovi', () => {
+          klik(); natpis('');
+          pismo.animate([{ left: '30%', top: '36%' }, { left: '50%', top: '18%' }, { left: '70%', top: '36%' }], { duration: 900, fill: 'forwards' });
+          kasnije(950, () => { bravo(); natpis('Gost je ušao u sobu! 🎉'); });
+        });
+        g.classList.add('puls'); g.style.whiteSpace = 'nowrap';
       }]
     ];
 
