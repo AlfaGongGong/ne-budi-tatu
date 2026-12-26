@@ -194,7 +194,7 @@
   /* NBT-OPET: slavlje za pobjednika i nova partija */
   const vrata = N.frizider.rotation.y;
   function pobjeda(i) {
-    stanje = 'kraj'; obrisi(); zatvori(); Z.olaksanje(); bljesni('rgba(255,210,63,.6)'); gledajIgraca(i);
+    stanje = 'kraj'; obrisi(); zatvori(); if (N.dodaci) N.dodaci.pobjeda(i, !mreza); Z.olaksanje(); bljesni('rgba(255,210,63,.6)'); gledajIgraca(i);
     poruka(IMENA[i] + ' pobjeđuje! 🎉', 2200, true);
     kasnije(2.4, () => {
       const w = document.createElement('div'); w.id = 'slavlje';

@@ -1,0 +1,13 @@
+{
+  "name": "Ne budi tatu",
+  "short_name": "Ne budi tatu",
+  "start_url": "/",
+  "scope": "/",
+  "display": "fullscreen",
+  "background_color": "#141233",
+  "theme_color": "#141233",
+  "icons": [
+    { "src": "slike/ikona-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "slike/ikona-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

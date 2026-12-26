@@ -43,12 +43,13 @@
   window.addEventListener('online', obnovi);
 
   function primi(m) {
-    if (m.t === 'usao') { usao = true; mem.set('nbt-soba-' + kod, m.tajna); N.veza.spoji(m.ja, salji); return; }
+    if (m.t === 'usao') { usao = true; mem.set('nbt-soba-' + kod, m.tajna); N.veza.spoji(m.ja, salji); if (N.dodaci) N.dodaci.mreza(salji); return; }
+    if (m.t === 'reakcija') { if (N.dodaci) N.dodaci.reakcija(m.ime, m.r); return; }
     if (m.t === 'greska') {
       if (usao) { N.veza.greska(); return N.veza.javi(m.poruka); }
       stop = true; ws.close();
       if (!kljuc() && !mem.get('nbt-soba-' + kod)) return obrazac(m.poruka);
-      return prikazi(novo('b', m.poruka), gumb('Pokušaj ponovno', spoji), gumb('📱 Igraj na ovom uređaju', () => { zatvori(); N.veza.lokalno(); }));
+      return prikazi(novo('b', m.poruka), gumb('Pokušaj ponovno', spoji), gumb('📱 Igraj na ovom uređaju', () => { zatvori(); if (N.dodaci) N.dodaci.lokalno(); N.veza.lokalno(); }));
     }
     const S = m.soba;
     N.veza.domacin(S.domacin === S.ja); N.veza.imena(S.igraci);
