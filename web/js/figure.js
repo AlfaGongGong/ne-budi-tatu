@@ -122,7 +122,7 @@
     const tx = platno(256, 96, c => {
       c.fillStyle = '#fff4d6'; c.strokeStyle = boja; c.lineWidth = 10;
       c.beginPath(); c.moveTo(30, 8); c.arcTo(248, 8, 248, 88, 28); c.arcTo(248, 88, 8, 88, 28); c.arcTo(8, 88, 8, 8, 28); c.arcTo(8, 8, 248, 8, 28); c.closePath(); c.fill(); c.stroke();
-      c.fillStyle = '#2a1530'; c.font = "900 56px 'Luckiest Guy',sans-serif"; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(ime, 128, 52);
+      c.fillStyle = '#2a1530'; c.font = "900 56px 'Luckiest Guy',sans-serif"; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(ime, 128, 52, 220);
     });
     const s = new T.Sprite(new T.SpriteMaterial({ map: tx, depthTest: false }));
     s.scale.set(1.9, 0.72, 1); s.renderOrder = 10; return s;
@@ -143,6 +143,7 @@
   }
 
   /* zamijeni stare figurice novima: isto mjesto, visina prema staroj */
+  N.natpis = natpis;
   N.noveFigure = soba => {
     const stare = soba.figure.slice(), prva = stare[0], roditelj = prva.parent;
     prva.updateWorldMatrix(true, true);
