@@ -37,21 +37,25 @@
   const zaprati = () => { prati = true; tipkaPrati.style.display = 'none'; };
   const odvoji = () => { if (!mreza) return; prati = false; leti = null; tipkaPrati.style.display = 'block'; };
   const poleti = (x, z, d) => { if (prati) leti = { v: new T.Vector3(x, 0, z), d: d || dalj }; };
+  let uspravno = null;
   function velicina() {
     crtac.setSize(innerWidth, innerHeight, false); kam.aspect = innerWidth / innerHeight; kam.updateProjectionMatrix();
-    dalj = kam.aspect < 1 ? 62 : 48; namjesti();
+    if (uspravno !== kam.aspect < 1) { uspravno = kam.aspect < 1; dalj = uspravno ? 62 : 48; }
+    namjesti();
   }
   addEventListener('resize', velicina); velicina();
 
   const prsti = new Map(); let razmak = 0, smjer = 0;
   const c = el('platno');
   const par = () => { const [a, b] = [...prsti.values()]; return [Math.hypot(b.x - a.x, b.y - a.y), Math.atan2(b.y - a.y, b.x - a.x)]; };
-  c.addEventListener('pointerdown', e => { if (N.zakljucano || uhvati(e)) return; leti = null; c.setPointerCapture(e.pointerId); prsti.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (prsti.size === 2) [razmak, smjer] = par(); });
+  c.addEventListener('pointerdown', e => { if (N.zakljucano || uhvati(e)) return; c.setPointerCapture(e.pointerId); prsti.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (prsti.size === 2) [razmak, smjer] = par(); });
   c.addEventListener('pointermove', e => {
     if (vuca && vuca.id === e.pointerId) { vuca.x = e.clientX; vuca.y = e.clientY; return; }
     const p = prsti.get(e.pointerId); if (!p) return;
+    /* NBT-DODIR: obican dodir ne mice pogled */
+    if (prsti.size === 1 && !p.vuce && Math.hypot(e.clientX - p.x, e.clientY - p.y) < 14) return;
+    p.vuce = true; leti = null; odvoji();
     const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
-    if (Math.abs(dx) + Math.abs(dy) > 3) odvoji();
     if (prsti.size === 1) {
       const k = dalj * 0.65 / innerHeight;
       cilj.x -= (dx * Math.cos(kut) + dy * Math.sin(kut) / Math.sin(NAGIB)) * k;
@@ -103,8 +107,10 @@
   /* kamera: igrac na redu ili tata */
   const TG = tata.glava.getWorldPosition(new T.Vector3());
   const blizu = () => kam.aspect < 1 ? 58 : 44;
-  const gledajIgraca = i => { const p = soba.figure[i].position; poleti(p.x, p.z, blizu()); };
-  const gledajTatu = d => poleti(TG.x, TG.z - 3, d);
+  /* NBT-POGLED: svaki novi dogadjaj vraca pogled, osim dok je prst na ekranu */
+  const vrati = () => { if (!prsti.size) zaprati(); };
+  const gledajIgraca = i => { vrati(); const p = soba.figure[i].position; poleti(p.x, p.z, blizu()); };
+  const gledajTatu = d => { vrati(); poleti(TG.x, TG.z - 3, d); };
 
   const dugmad = () => {
     const h = el('hodaj'), b = el('budilnik');
@@ -271,7 +277,7 @@
       else {
         mreza.ishod = d.ishod;
         if (poslao) stigao();
-        else { stanje = 'hoda'; meta = d.meta; boja.style.display = 'none'; hod[na].do_ = d.meta; dugmad(); }
+        else { stanje = 'hoda'; meta = d.meta; boja.style.display = 'none'; hod[na].do_ = d.meta; gledajIgraca(na); dugmad(); }
       }
       return;
     }
@@ -471,7 +477,7 @@
         const h = hod[na], bio = h.polje > 0;
         poruka(bio ? 'Crno: natrag na START!' : 'Crno: ostaješ na startu', 2400, true); Z.smiri();
         if (!bio) { stanje = 'predah'; return kasnije(2, () => { boja.style.display = 'none'; krajPoteza(); }); }
-        stanje = 'povratak'; h.polje = h.do_ = h.t = 0; let_ = { od: soba.figure[na].position.clone(), u: 0 };
+        stanje = 'povratak'; h.polje = h.do_ = h.t = 0; let_ = { od: soba.figure[na].position.clone(), u: 0 }; gledajIgraca(na);
         return kasnije(2, () => { boja.style.display = 'none'; });
       }
       meta = o.meta; promasaji = 0; stanje = 'vuci'; if (mojPotez()) zaprati(); gledajIgraca(na);
