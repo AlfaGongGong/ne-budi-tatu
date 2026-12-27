@@ -21,3 +21,6 @@ button:disabled { opacity: .45; }
 #budilnik.kuca { animation: kuca .7s infinite; }
 @keyframes kuca { 50% { transform: scale(1.12); } }
 #poruka.veliko { font-size: 30px; white-space: normal; width: 82vw; text-align: center; }
+
+/* jedna velika tipka dolje */
+#hodaj, #budilnik { font-size: 26px; min-width: 68vw; }

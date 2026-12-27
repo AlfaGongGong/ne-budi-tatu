@@ -97,10 +97,15 @@
   const meni = el('div'); meni.id = 'meni';
   const gumbMeni = el('button', '☰ Meni'); gumbMeni.id = 'meni-gumb'; gumbMeni.title = 'Izbornik';
   const vodic = el('button', '❓ Kako se igra'); vodic.onclick = () => N.pravila();
+  const nova = el('button', '🆕 Nova igra'); nova.onclick = () => N.veza.novaIgra();
+  const brzo = () => { try { return localStorage.getItem('nbt-brzina') === 'brzo'; } catch (e) { return false; } };
+  const natpisBrzine = () => '🤖 Botovi: ' + (brzo() ? 'brzo' : 'normalno');
+  const brzina = el('button', natpisBrzine());
+  brzina.onclick = () => { try { localStorage.setItem('nbt-brzina', brzo() ? 'normalno' : 'brzo'); } catch (e) { /* bez pamcenja */ } brzina.textContent = natpisBrzine(); };
   const po = id => document.getElementById(id);
   const pisana = document.querySelector('button[title="Pravila igre"]');
   pisana.className = 'm-pravila'; pehar.className = 'm-vitrina';
-  popis.prepend(vodic, pisana, po('prati'), po('karta'), po('glazba'), pehar);
+  popis.prepend(vodic, pisana, po('prati'), po('karta'), po('glazba'), pehar, brzina, nova);
   meni.appendChild(popis);
   gumbMeni.onclick = () => meni.classList.add('da');
   meni.onclick = e => { if (e.target === meni || e.target.closest('button')) meni.classList.remove('da'); };

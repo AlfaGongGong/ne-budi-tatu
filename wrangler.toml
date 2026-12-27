@@ -13,3 +13,7 @@ class_name = "Soba"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Soba"]
+
+# testovi moraju proci prije objave
+[build]
+command = "node tests/test_pravila.js && node tests/test_server.js"

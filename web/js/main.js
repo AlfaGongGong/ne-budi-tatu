@@ -118,6 +118,8 @@
     h.textContent = !mreza && !bot(na) ? '🎡 Zavrti: ' + IMENA[na] : mojPotez() ? '🎡 Ti si na redu: zavrti' : '⌛ Na redu: ' + IMENA[na]; h.style.background = BOJA[na]; h.disabled = stanje !== 'mir' || !mojPotez();
     b.disabled = stanje !== 'zadatak' || !mojPotez(); b.textContent = zadatak ? '⏰ Pritisni (još ' + zadatak + ')' : '⏰ Budilnik';
     b.classList.toggle('kuca', stanje === 'zadatak');
+    /* NBT-TIPKE: vidi se samo tipka koja sada treba */
+    h.hidden = zadatak > 0; b.hidden = !(zadatak > 0);
   };
   const dalje = () => { if (!mreza) R.sljedeci(P); na = P.na; };
   const krajPoteza = () => { dalje(); poredaj(); spremi(); stanje = 'mir'; dugmad(); if (mojPotez()) zaprati(); gledajIgraca(na); if (mreza && mojPotez()) { poruka('Ti si na redu!', 1800); if (navigator.vibrate) navigator.vibrate(200); } };
@@ -355,7 +357,11 @@
     primi: (s, d) => cekaju.push({ s, d, od: Date.now() }),
     greska: () => { if (stanje === 'salje' && P) uskladi(P); },
     javi: tekst => poruka(tekst, 2500),
-    lokalno: () => { mreza = null; izbor(true); }
+    lokalno: () => { mreza = null; izbor(true); },
+    novaIgra: () => {
+      if (mreza) return poruka('Preko interneta: Igraj opet na kraju partije', 2500);
+      if (!el('uvod') && confirm('Prekinuti igru i početi novu?')) novaIgra();
+    }
   };
 
   el('budilnik').onclick = pritisak;
@@ -369,10 +375,11 @@
     } else { const o = R.pritisni(P, slucajno); if (o) { spremi(); kuca(o); } }
   }
   let botOd = 0;
+  const brziBotovi = () => { try { return localStorage.getItem('nbt-brzina') === 'brzo'; } catch (e) { return false; } };
   setInterval(() => {
     if (mreza || !P || !bot(na) || !['mir', 'vuci', 'zadatak'].includes(stanje) || el('uvod') || document.hidden || document.querySelector('.pz:not(.kotac)')) { botOd = 0; return; }
     if (!botOd) botOd = Date.now();
-    else if (Date.now() - botOd >= 1400) { botOd = 0; botPotez(); }
+    else if (Date.now() - botOd >= (brziBotovi() ? 350 : 1400)) { botOd = 0; botPotez(); }
   }, 300);
   /* NBT-KARTE: izbor igraca, kotac, povlacenje figure, otvorene kartice */
   const SLIKE = { bubanj: '🥁', robot: '🤖', patka: '🦆', vlak: '🚂', pas: '🐶', tv: '📺', radio: '📻', gitara: '🎸', lonci: '🍲', mikser: '🍹', cajnik: '🫖', toster: '🍞', vaza: '🏺', macka: '🐱', papagaj: '🦜', kukavica: '🕰️' };
