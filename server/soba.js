@@ -19,7 +19,8 @@ const udji = (soba, m, ctx) => {
     if (!ispravnaPloca(m.ploca)) return gr('Neispravna ploča');
     soba = { ploca: m.ploca, domacin: f, igraci: [], P: null, otisao: {} };
   }
-  if (soba.P && soba.P.v !== 3) soba.P = null; /* partija po starim pravilima */
+  if (soba.P && soba.P.v !== 4) soba.P = null; /* partija po starim pravilima */
+  if (!soba.P && f !== undefined && ispravnaPloca(m.ploca)) soba.ploca = m.ploca; /* nova ploca */
   let i;
   if (f !== undefined) {
     i = soba.igraci.find(x => x.figura === f);
@@ -35,7 +36,7 @@ const udji = (soba, m, ctx) => {
     if (soba.P) return gr('Igra je već počela');
     const ime = String(m.ime || '').trim().slice(0, 12);
     if (!ime) return gr('Upiši ime');
-    if (![0, 1, 2, 3].includes(m.figura) || soba.igraci.some(x => x.figura === m.figura)) return gr('Figurica je zauzeta');
+    if (![0, 1, 2].includes(m.figura) || soba.igraci.some(x => x.figura === m.figura)) return gr('Figurica je zauzeta');
     i = { figura: m.figura, ime, tajna: ctx.tajna };
     soba.igraci.push(i);
   }

@@ -15,7 +15,7 @@
   const HTML = '<h3>Cilj igre</h3><p>Budi prvi koji će se na prstima ušuljati iz svog kreveta, pored svih bučnih prepreka, do frižidera po ponoćnu užinu, a da pritom ne probudi tatu.</p>' + slika(1, 'Kuća s putem') +
     '<h3>Priprema</h3><p>Promiješa se 16 kartica sa slikama i podijeli licem prema gore, svakom igraču jednako. Višak ostaje sa strane: nitko nema te kartice, pa su na tim poljima svi sigurni. Igra to radi sama; kartice gledaš u izborniku ☰.</p>' + slika(2, 'Kartice igrača') +
     '<h3>Tok igre</h3><p>Najmlađi igra prvi (njegovu figuru dodirnite prvu). Kad si na redu, zavrti kotač.</p>' + slika(3, 'Kotač s bojama') +
-    '<ul><li><b>Boja:</b> pomakni svoju figuru na prvo slobodno polje te boje.</li><li><b>Crno:</b> s bilo kojeg mjesta na stazi vraćaš se na START.</li></ul>' +
+    '<ul><li><b>Boja:</b> pomakni svoju figuru na prvo slobodno polje te boje.</li><li><b>Zvijezda u svim bojama:</b> skačeš na prvo polje ispred najdaljeg igrača. Ako si već sam najdalje, ideš 1 polje naprijed.</li></ul>' +
     '<h3>Gdje si stao?</h3><ul><li><b>Polje u boji, bez slike i broja:</b> siguran si.</li><li><b>Polje sa slikom i brojem:</b> ako imaš karticu te slike, siguran si i zadržavaš je. Ako je nemaš, pritisni ⏰ budilnik onoliko puta koliko piše na polju.</li></ul>' + slika(4, 'Bučno polje') +
     '<h3>Tata se probudio!</h3><p>Ako tata naglo sjedne u krevetu:</p><ul><li>uzimaš karticu te slike od igrača koji je ima, pa si idući put na tom polju siguran;</li><li>vraćaš se skroz natrag u svoj krevet, na START.</li></ul>' + slika(5, 'Tata se probudio') +
     '<p>Ako tata prespava alarm, ostaješ na tom polju do svog sljedećeg poteza.</p>' +

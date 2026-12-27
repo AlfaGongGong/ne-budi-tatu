@@ -76,7 +76,7 @@
     const ime = novo('input', '', 'font-size:24px;padding:10px;border-radius:12px;text-align:center;max-width:80vw');
     ime.maxLength = 12; ime.placeholder = 'Tvoje ime'; ime.value = upis ? upis.ime : '';
     const red = novo('div');
-    ['#ff4f6d', '#2f9bff', '#3fd16a', '#ffd23f'].forEach((boja, i) => {
+    ['#ff4f6d', '#2f9bff', '#3fd16a'].forEach((boja, i) => {
       const b = gumb('', () => { const v = ime.value.trim(); if (!v) return ime.focus(); upis = { figura: i, ime: v }; prikazi(novo('b', 'Spajam…')); spoji(); });
       b.style.background = boja;
       if (N.slike && N.slike[i]) { const s = new Image(); s.src = N.slike[i]; s.style.cssText = 'display:block;width:64px;height:80px'; b.appendChild(s); } else b.textContent = '●';

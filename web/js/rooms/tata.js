@@ -147,7 +147,7 @@
       const n = Math.max(1, Math.floor((d - 3.6) / 1.7) + 1);
       for (let k = 0; k < n; k++) {
         const u = n === 1 ? 0.5 : (2 + (d - 4) * k / (n - 1)) / d;
-        const g = new T.Group(); g.position.set(a.x + dx * u, 0.09, a.z + dz * u); g.rotation.y = Math.atan2(-dx, -dz); scena.add(g);
+        const g = new T.Group(); g.position.set(a.x + dx * u, a.y + (b.y - a.y) * u - 0.33, a.z + dz * u); g.rotation.y = Math.atan2(-dx, -dz); scena.add(g);
         const m = new T.Mesh(geo, mat); m.rotation.x = -Math.PI / 2; g.add(m);
       }
     }
@@ -155,7 +155,7 @@
 
   /* velika startna ploha sa 7 mjesta */
   function startPloha(scena, p) {
-    D(scena, K(7.4, 0.44, 4.6, 0.2), 0x3fd16a, p.x + 1.4, 0.22, p.z, { obrub: 0.09 });
+    D(scena, K(8.2, 0.44, 5.8, 0.2), 0x3fd16a, p.x + 1.6, 0.22, p.z, { obrub: 0.09 });
     const geo = new T.CircleGeometry(0.75, 28), mat = new T.MeshBasicMaterial({ color: 0xfff4d6 });
     N.START.forEach(([x, z]) => { const m = new T.Mesh(geo, mat); m.rotation.x = -Math.PI / 2; m.position.set(p.x + x, 0.455, p.z + z); scena.add(m); });
   }
@@ -177,41 +177,33 @@
     s.position.set(tekst === 'CILJ' ? p.x : p.x + 1.4, tekst === 'CILJ' ? 9 : 4.5, tekst === 'CILJ' ? p.z : p.z - 3.8); s.scale.set(5.4, 2.25, 1); s.renderOrder = 5; scena.add(s);
   }
 
-  /* cijeli put kroz kucu: polja i predmeti u mjerama kuce */
-  function put(scena, grupe) {
-    const polja = [], predmeti = {}, buke = {};
+  /* cijeli put kroz kucu: polja i predmeti u mjerama kuce; staza nosi i tocke hodnika za strelice */
+  function put(scena) {
+    const polja = [], predmeti = {}, buke = {}, staza = [];
     /* stalan slucaj: put je isti pri svakom otvaranju i na svakom uredjaju */
     let sj = 20261226; const rnd = () => (sj = (sj * 16807) % 2147483647) / 2147483647;
-    const dodaj = (x, z, kut, buka) => {
-      const i = polja.length;
-      polje(scena, i, x, z, kut, buka);
-      polja.push(new T.Vector3(x, 0.42, z));
+    const dodaj = (x, z, kut, buka, y) => {
+      const i = polja.length, v = new T.Vector3(x, y || 0.42, z);
+      const g = new T.Group(); g.position.y = (y || 0.42) - 0.42; scena.add(g);
+      polje(g, i, x, z, kut, buka);
+      polja.push(v); staza.push(v);
       if (!buka) return;
       buke[i] = buka;
       const pr = predmet(buka[0]); pr.g.position.set(buka[3], 0, buka[4]); scena.add(pr.g); predmeti[i] = pr;
     };
     N.OBILAZAK.forEach((korak, rb) => {
-      if (typeof korak !== 'string') { hodnik(scena, korak[0], korak[1], korak[2]); dodaj(korak[0], korak[1], korak[2] ? 0 : Math.PI / 2); return; }
+      if (typeof korak !== 'string') { hodnik(scena, korak[0], korak[1], korak[2]); staza.push(new T.Vector3(korak[0], 0.42, korak[1])); return; }
       const o = N.SOBE[korak];
       const kriva = new T.CatmullRomCurve3(o.put.map(p => new T.Vector3(p[0] + o.x, 0, p[1] + o.z)));
-      /* polja s oznakom ostaju uz svoje predmete; izmedju njih slucajno 1 ili 2 u boji */
-      const s = Object.keys(o.buka).map(Number).sort((x, y) => x - y).map(i => [i / (o.broj - 1), o.buka[i]]);
-      const lista = rb === 0 ? [[0]] : [];
-      lista.push([s[0][0] / 2]);
-      s.forEach((m, j) => {
-        lista.push(m);
-        if (j === s.length - 1) return;
-        const n = s[j + 1][0] - m[0] < 0.17 ? 0 : 1 + Math.floor(rnd() * 2);
-        for (let k = 1; k <= n; k++) lista.push([m[0] + (s[j + 1][0] - m[0]) * k / (n + 1)]);
+      if (rb === 0) { const p = kriva.getPointAt(0); dodaj(p.x, p.z, 0); }
+      o.polja.forEach((m, j) => {
+        const b = o.buka[j], buka = b && [b[0], b[1], 0, b[2][0] + o.x, b[2][1] + o.z];
+        if (typeof m === 'number') { const p = kriva.getPointAt(m), t = kriva.getTangentAt(m); dodaj(p.x, p.z, Math.atan2(-t.z, t.x), buka); }
+        else dodaj(m[0] + o.x, m[1] + o.z, rnd() * 6.28, buka, m[2]);
       });
-      if (s[s.length - 1][0] < 0.9) lista.push([(s[s.length - 1][0] + 1) / 2]);
-      if (rb === N.OBILAZAK.length - 1) lista.push([1]);
-      lista.forEach(([u, b]) => {
-        const p = kriva.getPointAt(u), t = kriva.getTangentAt(u);
-        dodaj(p.x, p.z, Math.atan2(-t.z, t.x), b && [b[0], b[1], 0, b[2][0] + o.x, b[2][1] + o.z]);
-      });
+      if (rb === N.OBILAZAK.length - 1) { const p = kriva.getPointAt(1); dodaj(p.x, p.z, 0); }
     });
-    strelice(scena, polja);
+    strelice(scena, staza);
     oznaka(scena, polja[0], 'START', '#3fd16a');
     oznaka(scena, polja[polja.length - 1], 'CILJ', '#ffd23f');
     return { polja, predmeti, buke };
@@ -269,8 +261,8 @@
     const tepih = N.platno(512, 384, c => {
       ['#7c2d57', '#ffd98a', '#c0436a', '#ffd98a', '#e0607a'].forEach((b, i) => { c.fillStyle = b; c.beginPath(); c.ellipse(256, 192, 254 - i * 26, 190 - i * 22, 0, 0, 7); c.fill(); });
     });
-    const tp = new T.Mesh(new T.PlaneGeometry(13, 10), new T.MeshToonMaterial({ map: tepih, transparent: true }));
-    tp.rotation.x = -Math.PI / 2; tp.position.set(4, 0.03, 1.5); tp.receiveShadow = true; soba.add(tp);
+    const tp = new T.Mesh(new T.PlaneGeometry(15, 13), new T.MeshToonMaterial({ map: tepih, transparent: true }));
+    tp.rotation.x = -Math.PI / 2; tp.position.set(0, 0.03, 1.5); tp.receiveShadow = true; soba.add(tp);
 
     /* prozor s mjesecom */
     const pr = g(9, -12.55);
@@ -326,7 +318,7 @@
     D(k, K(3.4, 1.8, 2.4, 0.3), 0xff7a59, 0, 0.95, 0); D(k, K(3.7, 0.35, 2.7, 0.15), 0xffd23f, 0, 1.95, 0);
     D(k, S(0.75), 0x4db3ff, -0.8, 2.5, 0); D(k, N.tokar([[0.01, 0], [0.6, 0.1], [0.3, 1.2], [0.01, 1.7]]), 0x5fd97a, 0.8, 1.9, 0.2); D(k, S(0.4), 0xc084fc, 0.1, 2.3, -0.5);
     [[-13, 10.2, 0xff5d5d, 0.3], [-11.6, 10.7, 0x5fd97a, -0.5], [-12.4, 10.4, 0x4db3ff, 0.9]].forEach((b, i) => D(g(b[0], b[1], b[3]), K(1.1, 1.1, 1.1, 0.16), b[2], 0, i === 2 ? 1.65 : 0.55, 0));
-    [-0.6, 0.6].forEach(x => { const p = g(5.6 + x, -0.9, x * 0.3); D(p, K(0.9, 0.35, 1.7, 0.17), 0x8a5cd0, 0, 0.2, 0); D(p, S(0.55), 0xa77bea, 0, 0.45, 0.35, { s: [0.9, 0.75, 1] }); D(p, S(0.2), 0xfff4d6, 0, 0.85, 0.65); });
+    [-0.6, 0.6].forEach(x => { const p = g(5.6 + x, 2.6, x * 0.3); D(p, K(0.9, 0.35, 1.7, 0.17), 0x8a5cd0, 0, 0.2, 0); D(p, S(0.55), 0xa77bea, 0, 0.45, 0.35, { s: [0.9, 0.75, 1] }); D(p, S(0.2), 0xfff4d6, 0, 0.85, 0.65); });
     const b = g(14.6, -11);
     D(b, N.tokar([[0.01, 0], [0.8, 0], [1.1, 1.5], [1.25, 1.6], [1.1, 1.75], [0.01, 1.7]]), 0xd9653b);
     for (let i = 0; i < 11; i++) { const a = i * 2.4, r = 0.5 + (i % 3) * 0.3; D(b, S(0.55), i % 2 ? 0x3fae5a : 0x5fd97a, Math.cos(a) * r, 2.4 + i * 0.2, Math.sin(a) * r, { s: [0.7, 1.4, 0.45], r: [Math.sin(a) * 0.6, a, -Math.cos(a) * 0.6] }); }
@@ -336,7 +328,7 @@
 
   /* krevet i tata; vraca dijelove koji se animiraju */
   function tata(soba) {
-    const k = new T.Group(); k.position.set(4.6, 0, -5.6); soba.add(k);
+    const k = new T.Group(); k.position.set(0, 0, -1); soba.add(k);
     const DRVO = 0x8a4b2a, KOZA = 0xf7bf92, KOSA = 0x4a2c1d;
     D(k, K(7, 1.2, 9, 0.3), DRVO, 0, 0.9, 0);
     D(k, K(6.6, 0.9, 8.6, 0.4), 0xfff4e6, 0, 1.75, 0);
@@ -424,7 +416,7 @@
     N.boravak(soba(scena, 'boravak', { gore: -10, lijevo: 5, pod: ['#c99560', '#d2a06a', '#bd8a57', '#c6925f'], tapeta: ['#2f7f7a', '#388d87'] }));
     N.djecija(soba(scena, 'djecija', { desno: 5, pod: ['#d9a86c', '#e3b67a', '#cf9d62', '#dcae72'], tapeta: ['#8a5bb5', '#9a6bc4'] }));
     N.kuhinja(soba(scena, 'kuhinja', { pod: ['#e9e2d0', '#7fb8b0', '#dcd4c0', '#8cc4bb'], tapeta: ['#d9803f', '#e28f4d'] }));
-    const p = put(scena, {});
+    const p = put(scena);
     const figure = [0xff4f6d, 0x2f9bff, 0x3fd16a, 0xffd23f].map((b, i) => { const f = figurica(b); f.scale.setScalar(0.8); f.position.copy(p.polja[0]); f.position.x += i % 2 ? 0.6 : -0.6; f.position.z += i < 2 ? -0.5 : 0.5; scena.add(f); return f; });
     return Object.assign(p, { figure, tata: dijelovi, granice: { x0: -36, x1: 36, z0: -44, z1: 46 } });
   };

@@ -10,7 +10,7 @@
     for (let i = s.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [s[i], s[j]] = [s[j], s[i]]; }
     const n = Math.floor(s.length / igraci.length), karte = Array.from({ length: BROJ }, () => []);
     igraci.forEach((i, r) => { karte[i] = s.slice(r * n, (r + 1) * n); });
-    return { v: 3, igraci: igraci.slice(), na: igraci[0], polje: Array(BROJ).fill(0), karte, faza: 'mir', zadatak: 0, ukupno: 0, meta: 0, k: -1, sansa: novaSansa(rnd) };
+    return { v: 4, igraci: igraci.slice(), na: igraci[0], polje: Array(BROJ).fill(0), karte, faza: 'mir', zadatak: 0, ukupno: 0, meta: 0, k: -1, sansa: novaSansa(rnd) };
   };
 
   const poslije = s => s.igraci[(s.igraci.indexOf(s.na) + 1) % s.igraci.length];
@@ -21,13 +21,17 @@
     if (s.faza !== 'mir') return null;
     const k = Math.floor(rnd() * (ploca.boje + 1));
     s.k = k;
-    if (k === ploca.boje) { s.polje[s.na] = 0; s.faza = 'predah'; return { k, crno: true }; }
     const zadnje = ploca.polja - 1;
+    /* zvijezda: prvo polje ispred najdaljeg; tko je sam najdalje, ide 1 naprijed */
+    if (k === ploca.boje) {
+      s.meta = Math.min(zadnje, Math.max(...s.igraci.map(i => s.polje[i])) + 1); s.faza = 'vuci';
+      return { k, zvijezda: true, meta: s.meta };
+    }
     let m = s.polje[s.na] + 1;
     const zauzeto = n => s.igraci.some(i => i !== s.na && s.polje[i] === n);
     while (m < zadnje && (m % ploca.boje !== k || zauzeto(m))) m++;
     s.meta = Math.min(m, zadnje); s.faza = 'vuci';
-    return { k, crno: false, meta: s.meta };
+    return { k, zvijezda: false, meta: s.meta };
   };
 
   const pomakni = s => {
@@ -63,7 +67,7 @@
   };
 
   const cijeli = (x, n) => Number.isInteger(x) && x >= 0 && x < n;
-  const ispravno = (s, ploca) => !!(s && s.v === 3 && FAZE.includes(s.faza) && Array.isArray(s.igraci) && s.igraci.length > 1 &&
+  const ispravno = (s, ploca) => !!(s && s.v === 4 && FAZE.includes(s.faza) && Array.isArray(s.igraci) && s.igraci.length > 1 &&
     s.igraci.every(i => cijeli(i, BROJ)) && s.igraci.includes(s.na) && Array.isArray(s.polje) && s.polje.length === BROJ &&
     s.polje.every(n => cijeli(n, ploca.polja)) && Array.isArray(s.karte) && s.karte.length === BROJ && s.karte.every(Array.isArray));
 

@@ -1,7 +1,7 @@
 /* Kako se igra: animirani vodic u kojem se svaki korak moze isprobati. */
 (function (N) {
   const BOJE = ['#ff5d5d', '#4db3ff', '#5fd97a', '#ffd23f', '#c084fc'];
-  const IMENA_BOJA = ['crvena', 'plava', 'zelena', 'žuta', 'ljubičasta', 'crna'];
+  const IMENA_BOJA = ['crvena', 'plava', 'zelena', 'žuta', 'ljubičasta', 'zvijezda'];
   const CSS = `
   #pravila{position:fixed;inset:0;z-index:200;background:radial-gradient(circle at 50% 30%,#4a3f8f,#141233 75%);color:#fff4d6;display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 10px calc(14px + env(safe-area-inset-bottom,0px));box-sizing:border-box;text-align:center;touch-action:manipulation;user-select:none;-webkit-user-select:none;font-family:"Comic Sans MS","Baloo 2",sans-serif}
   #pravila *{box-sizing:border-box}
@@ -107,7 +107,7 @@
         });
         natpis('Probaj odabrati 👆');
       }],
-      ['Kartice', '16 kartica s bučnim stvarima dijeli se <b>jednako</b>, a višak ostaje sa strane. Tvoja kartica te <b>štiti</b> na tom polju. Kartice su u izborniku <b>☰</b>.', () => {
+      ['Kartice', '16 kartica s bučnim stvarima dijeli se <b>jednako</b>, a višak ostaje sa strane. Tvoja kartica te <b>štiti</b> na tom polju. Kartice otvara tipka <b>🃏</b>.', () => {
         stavi(20, 74, '<b>Ana</b>'); stavi(80, 74, '<b>Leo</b>');
         const spil = ['🥁', '🐶', '🍲', '🏺', '🤖', '📺'].map((s, i) => { const k = stavi(50, 28, s, 'kart'); k.style.marginTop = -i * 3 + 'px'; return k; });
         gumb(50, 88, '🃏 Podijeli', b => {
@@ -116,9 +116,10 @@
           kasnije(2500, () => { b.disabled = false; });
         });
       }],
-      ['Zavrti kotač', 'Kad si na redu, pritisni <b>🎡 Zavrti</b>. Kotač daje boju. Ako padne <b>crna</b>, vraćaš se na <b>START</b>.', () => {
-        const boje = BOJE.concat('#111111');
+      ['Zavrti kotač', 'Kad si na redu, pritisni <b>🎡 Zavrti</b>. Kotač daje boju. Na <b>⭐ zvijezdi</b> ideš ispred najdaljeg igrača (a ako si najdalje, 1 polje naprijed).', () => {
+        const boje = BOJE.concat('#fff4d6');
         const k = stavi(50, 46, '', ''); k.style.cssText += 'width:210px;height:210px;border-radius:50%;border:8px solid #fff4d6;transition:rotate 2.4s cubic-bezier(.15,.7,.15,1);background:conic-gradient(' + boje.map((b, i) => b + ' ' + i * 60 + 'deg ' + (i + 1) * 60 + 'deg').join(',') + ')';
+        k.textContent = '⭐'; k.style.fontSize = '56px'; k.style.lineHeight = '60px'; k.style.textIndent = '-90px';
         const s = stavi(50, 46, '▼'); s.style.cssText += 'margin-top:-118px;font-size:34px;text-shadow:0 2px 0 #2a1530';
         let kut = 0;
         gumb(50, 88, '🎡 Zavrti', b => {
@@ -126,7 +127,7 @@
           const r = Math.floor(Math.random() * 6);
           kut += 1440 - (kut % 360) + 360 - (r + 0.5) * 60; k.style.rotate = kut + 'deg';
           for (let i = 0; i < 10; i++) kasnije(i * i * 24, klik);
-          kasnije(2500, () => { b.disabled = false; natpis(r === 5 ? 'Crna: natrag na START!' : 'Pala je ' + IMENA_BOJA[r] + '!'); });
+          kasnije(2500, () => { b.disabled = false; natpis(r === 5 ? '⭐ Zvijezda: skok naprijed!' : 'Pala je ' + IMENA_BOJA[r] + '!'); });
         });
       }],
       ['Povuci figuru', 'Prstom odvuci svoju figuru na <b>prvo slobodno polje te boje</b>. Ako takvog više nema ispred tebe, ideš ravno do Duginog frižidera.', () => {

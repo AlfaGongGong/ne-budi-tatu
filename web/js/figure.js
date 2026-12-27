@@ -128,6 +128,20 @@
     s.scale.set(1.9, 0.72, 1); s.renderOrder = 10; return s;
   };
 
+  /* posebne figure: obrve, sjaj u ocima, obrub postolja sa zvjezdicama, malo vlastitog svjetla */
+  function jasnije(g, n) {
+    [-1, 1].forEach(d => {
+      kocka(g, 0.22, 0.055, 0.05, 0x3a2416, d * 0.21, 2.77, 0.56).rotation.z = -d * 0.12;
+      kugla(g, 0.018, 0xffffff, d * 0.21 - 0.03, 2.57, 0.638);
+    });
+    prsten(g, 0.93, 0.07, 0xffd23f, 0, 0.06, 0, METAL).rotation.x = PI / 2;
+    for (let i = 0; i < 8; i++) kugla(g, 0.07, 0xfff4d6, Math.cos(i * PI / 4) * 0.93, 0.13, Math.sin(i * PI / 4) * 0.93);
+    if (n === 0) { [-1, 1].forEach(d => kocka(g, 0.07, 0.5, 0.05, 0xfff4d6, d * 0.13, 1.45, 0.48)); kugla(g, 0.09, 0xffd23f, 0.3, 1.62, 0.45); kugla(g, 0.07, 0x4db3ff, 0.34, 1.42, 0.47); }
+    if (n === 1) { [-1, 1].forEach(d => { [0, 1, 2].forEach(i => kocka(g, 0.02, 0.1, 0.02, TAMNA, d * (0.24 + i * 0.05), 2.7 - i * 0.012, 0.58).rotation.z = -d * (0.3 + i * 0.25)); prsten(g, 0.09, 0.03, 0xdfe3ea, d * 0.69, 1.05, 0, METAL).rotation.x = PI / 2; }); }
+    if (n === 2) { prsten(g, 0.08, 0.025, 0xffd23f, 0.65, 2.4, 0.05, METAL); kugla(g, 0.1, 0xd62f3c, -0.34, 1.62, 0.5).scale.z = 0.3; kugla(g, 0.09, 0xffd23f, 0.34, 1.5, 0.52).scale.z = 0.3; }
+    g.traverse(o => { const m = o.material; if (m && m.emissive) { m.emissive.copy(m.color); m.emissiveIntensity = 0.16; if (m.map) m.emissiveMap = m.map; } });
+  }
+
   /* male slike za izbor igraca */
   function slikaj(figure) {
     try {
@@ -151,13 +165,14 @@
     const visina = Math.max(1.6, okvir.max.y - okvir.min.y);
     const modeli = [0xff4f6d, 0x2f9bff, 0x3fd16a, 0xffd23f].map(obicna).concat(dani(), ira(), jasa());
     N.slike = slikaj(modeli);
-    const mjere = [1, 1, 1, 1, 1.12, 0.98, 1.22], imena = { 4: ['Dani', '#6f8040'], 5: ['Ira', '#ff4fbd'], 6: ['Jasa', '#8d93a6'] };
+    const mjere = [1, 1, 1, 1, 1.4, 1.3, 1.5], imena = { 4: ['Dani', '#6f8040'], 5: ['Ira', '#ff4fbd'], 6: ['Jasa', '#8d93a6'] };
     soba.figure.length = 0;
+    modeli.slice(4).forEach(jasnije);
     modeli.forEach((m, i) => {
-      if (imena[i]) { const s = natpis(...imena[i]); s.position.y = 4.15; m.add(s); }
+      if (imena[i]) { const s = natpis(...imena[i]); s.position.y = 4.25; s.scale.set(2.3, 0.87, 1); m.add(s); }
       const f = new T.Group(), mj = visina * 1.15 / 3.4 * mjere[i];
       m.scale.setScalar(mj); m.position.y = dno; f.add(m);
-      f.position.copy((stare[i] || prva).position); f.visible = i < 4;
+      f.position.copy((stare[i] || prva).position); f.visible = i < 3;
       roditelj.add(f); soba.figure.push(f);
     });
     stare.forEach(f => f.parent && f.parent.remove(f));

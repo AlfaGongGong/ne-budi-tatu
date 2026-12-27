@@ -30,13 +30,13 @@
   const mreza = salji => {
     posalji = salji;
     if (traka) return;
-    traka = el('div', '', 'display:flex;flex-wrap:wrap;gap:8px;justify-content:center;flex-shrink:0'); traka.id = 'reakcije';
+    traka = el('div', '', 'position:fixed;left:4px;right:4px;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:18;display:flex;gap:3px'); traka.id = 'reakcije';
     ZNAKOVI.forEach((z, i) => {
-      const b = el('button', z, 'font-size:24px;padding:5px 8px;background:' + (i < 4 ? '#fff4d6' : '#ffb3c1')); /* NBT-PROVOKE */
+      const b = el('button', z, 'flex:1;min-width:0;font-size:22px;padding:5px 0;border-width:2px;border-radius:12px;box-shadow:0 3px 0 #2a1530;background:' + (i < 4 ? '#fff4d6' : '#ffb3c1')); /* NBT-PROVOKE */
       b.onclick = () => posalji({ t: 'reakcija', r: i });
       traka.appendChild(b);
     });
-    popis.appendChild(traka);
+    document.body.appendChild(traka);
   };
   const lokalno = () => { if (traka) traka.remove(); traka = null; };
   const reakcija = (ime, r) => {
@@ -82,23 +82,25 @@
 
   /* NBT-MENI: sve osim poteza i budilnika u jednom izborniku */
   document.head.appendChild(el('style', `
-  #meni-gumb{position:fixed;top:12px;right:12px;z-index:19;padding:6px 14px;font-size:26px}
+  #meni-gumb{position:fixed;top:10px;right:10px;z-index:19;padding:10px 18px;font-size:24px;background:#ff5fc8;color:#fff;border:4px solid #fff4d6;box-shadow:0 5px 0 #2a1530,0 0 18px 6px #ffd23f;animation:meniSjaj 1.6s ease-in-out infinite}
+  @keyframes meniSjaj{50%{scale:1.08}}
+  #spil{position:fixed;left:10px;top:64px;z-index:20;padding:8px 14px;font-size:30px}
+  body:has(#uvod) #spil,body:has(#uvod) #reakcije,body:has(#ploca) #reakcije{display:none}
   #meni{position:fixed;inset:0;z-index:150;background:#141233aa;display:none;justify-content:flex-end;align-items:flex-start;padding:12px;box-sizing:border-box}
   #meni.da{display:flex}
   #meni>div{display:flex;flex-direction:column;gap:12px;width:260px;max-width:100%;max-height:100%;overflow-y:auto;box-sizing:border-box;padding:14px;background:#1d1a4a;border:4px solid #ffd23f;border-radius:22px}
   #meni>div>button{position:static!important;width:100%;flex-shrink:0;margin:0;text-align:left;font-size:19px;padding:10px 14px}
   #glazba::after{content:' Zvuk'}
   #karta::after{content:' Cijela kuća'}
-  #spil::after{content:' Kartice'}
   .m-pravila::after{content:' Pravila'}
   .m-vitrina::after{content:' Vitrina pobjeda'}`));
   const meni = el('div'); meni.id = 'meni';
-  const gumbMeni = el('button', '☰'); gumbMeni.id = 'meni-gumb'; gumbMeni.title = 'Izbornik';
+  const gumbMeni = el('button', '☰ Meni'); gumbMeni.id = 'meni-gumb'; gumbMeni.title = 'Izbornik';
   const vodic = el('button', '❓ Kako se igra'); vodic.onclick = () => N.pravila();
   const po = id => document.getElementById(id);
   const pisana = document.querySelector('button[title="Pravila igre"]');
   pisana.className = 'm-pravila'; pehar.className = 'm-vitrina';
-  popis.prepend(vodic, pisana, po('spil'), po('prati'), po('karta'), po('glazba'), pehar);
+  popis.prepend(vodic, pisana, po('prati'), po('karta'), po('glazba'), pehar);
   meni.appendChild(popis);
   gumbMeni.onclick = () => meni.classList.add('da');
   meni.onclick = e => { if (e.target === meni || e.target.closest('button')) meni.classList.remove('da'); };
