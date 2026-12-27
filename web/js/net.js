@@ -67,6 +67,10 @@
     const djeca = [novo('b', 'Soba za igru')];
     S.igraci.forEach(i => djeca.push(novo('span', (i.prisutan ? '✅ ' : '💤 ') + i.ime + (i.figura === S.ja ? ' (ti)' : ''))));
     if (kljuc()) { const b = gumb('📨 Pozovi', () => pozovi(b)); djeca.push(b); }
+    if (S.domacin === S.ja) {
+      const ima = S.igraci.filter(i => i.bot).length, najvise = 6 - (S.igraci.length - ima);
+      djeca.push(gumb('🤖 Botovi: ' + ima, () => salji({ t: 'botovi', n: (ima + 1) % (najvise + 1) })));
+    }
     if (S.domacin === S.ja && S.igraci.length > 1) djeca.push(gumb('▶ Kreni', () => salji({ t: 'kreni' })));
     else djeca.push(novo('i', S.domacin === S.ja ? 'Pozovi još nekoga…' : 'Čeka se početak…'));
     djeca.push(kako()); prikazi(...djeca);

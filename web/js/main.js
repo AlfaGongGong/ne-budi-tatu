@@ -76,7 +76,8 @@
   const R = N.igra, PL = { polja: soba.polja.length, boje: N.BOJE.length, buke: soba.buke };
   let P = null, stanje = 'mir', na = 0, zadatak = 0, ukupno = 0;
   let mreza = null, verzija = 0;
-  const cekaju = [], mojPotez = () => !mreza || na === mreza.ja;
+  const bot = i => !!(P && P.botovi && P.botovi.includes(i));
+  const cekaju = [], mojPotez = () => mreza ? na === mreza.ja : !bot(na);
   let budnost = 0, vire = 0, okret = 0, e = -1, trzaj = 0, let_ = null, tamaCilj = 0, tamaSad = 0, puls = 0;
   const red = [], igre = {};
   const kasnije = (s, fn) => red.push({ s, fn });
@@ -114,7 +115,7 @@
 
   const dugmad = () => {
     const h = el('hodaj'), b = el('budilnik');
-    h.textContent = !mreza ? '🎡 Zavrti: ' + IMENA[na] : mojPotez() ? '🎡 Ti si na redu: zavrti' : '⌛ Na redu: ' + IMENA[na]; h.style.background = BOJA[na]; h.disabled = stanje !== 'mir' || !mojPotez();
+    h.textContent = !mreza && !bot(na) ? '🎡 Zavrti: ' + IMENA[na] : mojPotez() ? '🎡 Ti si na redu: zavrti' : '⌛ Na redu: ' + IMENA[na]; h.style.background = BOJA[na]; h.disabled = stanje !== 'mir' || !mojPotez();
     b.disabled = stanje !== 'zadatak' || !mojPotez(); b.textContent = zadatak ? '⏰ Pritisni (još ' + zadatak + ')' : '⏰ Budilnik';
     b.classList.toggle('kuca', stanje === 'zadatak');
   };
@@ -239,7 +240,7 @@
   /* NBT-OPET: slavlje za pobjednika i nova partija */
   const vrata = N.frizider.rotation.y;
   function pobjeda(i) {
-    stanje = 'kraj'; obrisi(); zatvori(); if (N.dodaci) N.dodaci.pobjeda(i, !mreza); Z.olaksanje(); bljesni('rgba(255,210,63,.6)'); gledajIgraca(i);
+    stanje = 'kraj'; obrisi(); zatvori(); if (N.dodaci && !bot(i)) N.dodaci.pobjeda(i, !mreza); Z.olaksanje(); bljesni('rgba(255,210,63,.6)'); gledajIgraca(i);
     poruka(IMENA[i] + ' pobjeđuje! 🎉', 2200, true);
     kasnije(2.4, () => {
       const w = document.createElement('div'); w.id = 'slavlje';
@@ -286,6 +287,7 @@
     zatvori(); red.length = 0; vuca = null; N.zakljucano = false;
     P = s; if (P.faza === 'predah') R.sljedeci(P);
     igraci = P.igraci; na = P.na; karte = P.karte;
+    imenaBotova();
     soba.figure.forEach((f, i) => { f.visible = igraci.includes(i); hod[i].polje = hod[i].do_ = P.polje[i]; hod[i].t = 0; f.rotation.y = 0; });
     poredaj(); spremi(); if (mojPotez()) zaprati(); gledajIgraca(na);
     if (P.faza === 'vuci') {
@@ -336,6 +338,11 @@
     f.updateWorldMatrix(true, true);
     f.userData.vrh = (new T.Box3().setFromObject(f).max.y - f.position.y) / (f.scale.x / f.userData.mjera.x);
   };
+  const OSNOVNA = IMENA.slice();
+  function imenaBotova() {
+    if (mreza) return;
+    OSNOVNA.forEach((ime, i) => { const n = (bot(i) ? '🤖 ' : '') + ime; IMENA[i] = n; if (bot(i) || natpisi[i]) imenuj(i, n); });
+  }
   N.veza = {
     ploca: { polja: PL.polja, boje: PL.boje, buke: Object.fromEntries(Object.entries(PL.buke).map(([k, v]) => [k, [v[0], v[1]]])) },
     spoji: (ja, salji) => { ocisti(); mreza = { ja, salji, domacin: false, ishod: null }; cekaju.length = 0; P = null; },
@@ -352,6 +359,21 @@
   };
 
   el('budilnik').onclick = pritisak;
+  /* NBT-BOT: na jednom uređaju igra sama vuče poteze za botove */
+  function botPotez() {
+    if (stanje === 'mir') { const o = R.zavrti(P, PL, slucajno); if (o) { spremi(); vrti(o); } }
+    else if (stanje === 'vuci') {
+      if (!R.pomakni(P)) return;
+      boja.style.display = 'none'; stanje = 'hoda'; hod[na].do_ = meta; gledajIgraca(na); dugmad();
+      if (hod[na].polje >= meta) stigao();
+    } else { const o = R.pritisni(P, slucajno); if (o) { spremi(); kuca(o); } }
+  }
+  let botOd = 0;
+  setInterval(() => {
+    if (mreza || !P || !bot(na) || !['mir', 'vuci', 'zadatak'].includes(stanje) || el('uvod') || document.hidden || document.querySelector('.pz:not(.kotac)')) { botOd = 0; return; }
+    if (!botOd) botOd = Date.now();
+    else if (Date.now() - botOd >= 1400) { botOd = 0; botPotez(); }
+  }, 300);
   /* NBT-KARTE: izbor igraca, kotac, povlacenje figure, otvorene kartice */
   const SLIKE = { bubanj: '🥁', robot: '🤖', patka: '🦆', vlak: '🚂', pas: '🐶', tv: '📺', radio: '📻', gitara: '🎸', lonci: '🍲', mikser: '🍹', cajnik: '🫖', toster: '🍞', vaza: '🏺', macka: '🐱', papagaj: '🦜', kukavica: '🕰️' };
   let igraci = [0, 1, 2], karte = Array.from({ length: 7 }, () => []), vuca = null, meta = 0, promasaji = 0;
@@ -372,14 +394,19 @@
     if (!lokalno && N.net && N.net.ponudi()) return;
     const staro = procitaj();
     if (staro) return prozor('Igra je započeta. Na redu: ' + IMENA[staro.faza === 'predah' ? R.poslije(staro) : staro.na], [['▶ Nastavi', () => nastavi(staro)], ['🆕 Nova igra', () => { obrisi(); izbor(true); }]]);
-    const odabrani = [];
+    const odabrani = []; let brojBotova = 0;
     const p = prozor('Tko igra? Svatko dodirne svoju boju.', []);
     IMENA.forEach((ime, i) => { if (i === 3) return; const b = document.createElement('button'); b.textContent = ime; if (N.slike && N.slike[i]) { const s = new Image(); s.src = N.slike[i]; s.style.cssText = 'display:block;width:72px;height:90px;margin:0 auto'; b.prepend(s); b.style.fontSize = '18px'; b.style.color = '#2a1530'; } b.style.background = BOJA[i]; b.style.opacity = 0.4; b.onclick = () => { const k = odabrani.indexOf(i); k < 0 ? odabrani.push(i) : odabrani.splice(k, 1); b.style.opacity = k < 0 ? 1 : 0.4; }; p.lastChild.appendChild(b); });
+    const botovi_ = document.createElement('button'); botovi_.textContent = '🤖 Botovi: 0'; botovi_.style.cssText = 'font-size:22px';
+    botovi_.onclick = () => { brojBotova = (brojBotova + 1) % (7 - Math.max(1, odabrani.length)); botovi_.textContent = '🤖 Botovi: ' + brojBotova; };
+    p.appendChild(botovi_);
     const kreni = document.createElement('button'); kreni.textContent = '▶ Igraj'; p.appendChild(kreni);
     const kako = document.createElement('button'); kako.textContent = '❓ Kako se igra'; kako.style.cssText = 'font-size:18px;background:#fff4d6;color:#2a1530'; kako.onclick = () => N.pravila(); const par = document.createElement('div'); par.style.alignItems = 'center'; const pisana = document.createElement('button'); pisana.textContent = '📜 Pravila'; pisana.style.cssText = kako.style.cssText; pisana.onclick = () => N.tekstPravila(); par.append(kreni, kako, pisana); p.appendChild(par);
     kreni.onclick = () => {
-      if (odabrani.length < 2) return;
-      P = R.nova(odabrani, sveStvari(), slucajno); igraci = P.igraci; na = P.na; karte = P.karte; soba.figure.forEach((f, i) => { f.visible = igraci.includes(i); });
+      if (!odabrani.length) return;
+      const botovi = [0, 1, 2, 4, 5, 6].filter(i => !odabrani.includes(i)).slice(0, brojBotova);
+      if (odabrani.length + botovi.length < 2) return;
+      P = R.nova(odabrani.concat(botovi), sveStvari(), slucajno); P.botovi = botovi; imenaBotova(); igraci = P.igraci; na = P.na; karte = P.karte; soba.figure.forEach((f, i) => { f.visible = igraci.includes(i); });
       spremi(); p.remove(); dugmad(); gledajIgraca(na); spil.onclick();
     };
   };

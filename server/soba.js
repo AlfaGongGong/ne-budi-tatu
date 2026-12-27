@@ -24,6 +24,10 @@ const udji = (soba, m, ctx) => {
   let i;
   if (f !== undefined) {
     i = soba.igraci.find(x => x.figura === f);
+    if (i && i.bot) {
+      if (soba.P) return gr('Igra je već počela');
+      soba.igraci.splice(soba.igraci.indexOf(i), 1); i = undefined;
+    }
     if (!i) {
       if (soba.P) return gr('Igra je već počela');
       i = { figura: f, ime: TROJE[f], tajna: ctx.tajna };
@@ -36,7 +40,8 @@ const udji = (soba, m, ctx) => {
     if (soba.P) return gr('Igra je već počela');
     const ime = String(m.ime || '').trim().slice(0, 12);
     if (!ime) return gr('Upiši ime');
-    if (![0, 1, 2].includes(m.figura) || soba.igraci.some(x => x.figura === m.figura)) return gr('Figurica je zauzeta');
+    if (![0, 1, 2].includes(m.figura) || soba.igraci.some(x => x.figura === m.figura && !x.bot)) return gr('Figurica je zauzeta');
+    soba.igraci = soba.igraci.filter(x => x.figura !== m.figura);
     i = { figura: m.figura, ime, tajna: ctx.tajna };
     soba.igraci.push(i);
   }
@@ -53,10 +58,18 @@ const cekaSe = soba => {
 
 const potez = (soba, ja, m, ctx) => {
   const ne = { greska: 'To sada nije moguće' };
+  if (m.t === 'botovi') {
+    if (soba.P || ja !== domacin(soba, ctx.prisutni) || !Number.isInteger(m.n) || m.n < 0 || m.n > 5) return ne;
+    soba.igraci = soba.igraci.filter(i => !i.bot);
+    [0, 1, 2, 4, 5, 6].filter(f => !soba.igraci.some(i => i.figura === f)).slice(0, m.n)
+      .forEach(f => soba.igraci.push({ figura: f, ime: '🤖 ' + (TROJE[f] || ['Crveni', 'Plavi', 'Zeleni'][f]), bot: true }));
+    return { dogadjaj: { vrsta: 'botovi' } };
+  }
   if (m.t === 'kreni' || m.t === 'opet') {
     const moze = m.t === 'kreni' ? !soba.P : soba.P && soba.P.faza === 'kraj';
     if (!moze || ja !== domacin(soba, ctx.prisutni) || soba.igraci.length < 2) return ne;
     soba.P = R.nova(soba.igraci.map(i => i.figura), Object.values(soba.ploca.buke).map(v => v[0]), ctx.rnd);
+    soba.P.botovi = soba.igraci.filter(i => i.bot).map(i => i.figura);
     return { dogadjaj: { vrsta: 'kreni' } };
   }
   const P = soba.P;
@@ -64,7 +77,7 @@ const potez = (soba, ja, m, ctx) => {
   const tko = P.na, zavrsi = dogadjaj => { if (P.faza === 'predah') R.sljedeci(P); return { dogadjaj }; };
   if (m.t === 'preskoci') {
     const c = cekaSe(soba);
-    if (ja !== domacin(soba, ctx.prisutni) || ctx.prisutni.has(c) || !(ctx.odsutanMs >= 60000)) return ne;
+    if (ja !== domacin(soba, ctx.prisutni) || (P.botovi || []).includes(c) || ctx.prisutni.has(c) || !(ctx.odsutanMs >= 60000)) return ne;
     P.faza = 'predah';
     return zavrsi({ vrsta: 'preskok', tko: c });
   }
@@ -88,7 +101,7 @@ const potez = (soba, ja, m, ctx) => {
 /* sto vidi pojedini uredjaj: bez tajni i bez sanse budjenja */
 const pogled = (soba, ja, prisutni) => ({
   ja, domacin: domacin(soba, prisutni), ploca: soba.ploca,
-  igraci: soba.igraci.map(i => ({ figura: i.figura, ime: i.ime, prisutan: prisutni.has(i.figura) })),
+  igraci: soba.igraci.map(i => ({ figura: i.figura, ime: i.ime, bot: !!i.bot, prisutan: !!i.bot || prisutni.has(i.figura) })),
   P: soba.P && Object.assign({}, soba.P, { sansa: undefined })
 });
 
@@ -102,4 +115,13 @@ const reakcija = (soba, a, m, sada) => {
 /* vitrina: broje se samo pobjede njih troje */
 const vitrina = (v, figura) => TROJE[figura] ? Object.assign({}, v, { [figura]: ((v && v[figura]) || 0) + 1 }) : v || {};
 
-module.exports = { udji, potez, pogled, cekaSe, reakcija, vitrina };
+const botNaRedu = soba => { const c = cekaSe(soba); return c !== null && (soba.P.botovi || []).includes(c); };
+const botPotez = (soba, ctx) => {
+  if (!botNaRedu(soba)) return null;
+  const f = soba.P.faza;
+  return potez(soba, soba.P.na, { t: f === 'mir' ? 'zavrti' : f === 'vuci' ? 'pomakni' : 'pritisni' }, ctx);
+};
+/* koliko uređajima treba da prikažu zadnji događaj */
+const pauza = d => d.vrsta === 'zavrti' ? 5500 : d.vrsta === 'pomak' ? 8500 : d.vrsta === 'pritisak' ? (d.budi ? 14000 : 4000) : 3000;
+
+module.exports = { udji, potez, pogled, cekaSe, reakcija, vitrina, botNaRedu, botPotez, pauza };

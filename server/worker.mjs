@@ -73,9 +73,14 @@ export class Soba {
     }
   }
 
-  async spremi(soba) {
+  /* jedna budilica: potez bota dok netko gleda, inace brisanje sobe nakon tjedan dana */
+  async spremi(soba, pauza, bez) {
+    const sada = Date.now();
+    soba.brisi = sada + TJEDAN;
+    let kad = soba.brisi;
+    if (L.botNaRedu(soba) && this.prisutni(bez).size) kad = soba.botKad = pauza ? sada + pauza : Math.max(soba.botKad || 0, sada + 2500);
     await this.ctx.storage.put('soba', soba);
-    await this.ctx.storage.setAlarm(Date.now() + TJEDAN);
+    await this.ctx.storage.setAlarm(kad);
   }
 
   async webSocketMessage(ws, tekst) {
@@ -90,8 +95,8 @@ export class Soba {
       const o = L.udji(soba, m, { kljucevi: KLJUCEVI, sazetak: kljuc, tajna: hex(crypto.getRandomValues(new Uint8Array(16))) });
       if (o.greska) return greska(o.greska);
       delete o.soba.otisao[o.ja];
-      await this.spremi(o.soba);
       ws.serializeAttachment({ figura: o.ja });
+      await this.spremi(o.soba);
       ws.send(JSON.stringify({ t: 'usao', ja: o.ja, tajna: o.tajna }));
       return this.javi(o.soba, { vrsta: 'usao', tko: o.ja });
     }
@@ -111,7 +116,7 @@ export class Soba {
     const od = soba.otisao[L.cekaSe(soba)];
     const o = L.potez(soba, a.figura, m, { rnd, prisutni: this.prisutni(), odsutanMs: od ? Date.now() - od : 0 });
     if (o.greska) return greska(o.greska);
-    await this.spremi(soba);
+    await this.spremi(soba, L.pauza(o.dogadjaj));
     this.javi(soba, o.dogadjaj);
     if (!bioKraj && soba.P && soba.P.faza === 'kraj' && soba.P.na >= 4) {
       try { await vitrinaSobe(this.env).fetch('https://soba/vitrina?tko=' + soba.P.na); } catch (e) { /* partija ide dalje i bez vitrine */ }
@@ -127,9 +132,17 @@ export class Soba {
     const soba = a && (await this.ctx.storage.get('soba'));
     if (!soba || this.prisutni(ws).has(a.figura)) return;
     soba.otisao[a.figura] = Date.now();
-    await this.spremi(soba);
+    await this.spremi(soba, 0, ws);
     this.javi(soba, { vrsta: 'otisao', tko: a.figura }, ws);
   }
 
-  async alarm() { await this.ctx.storage.deleteAll(); }
+  async alarm() {
+    const soba = await this.ctx.storage.get('soba');
+    if (!soba || Date.now() >= (soba.brisi || 0)) return this.ctx.storage.deleteAll();
+    const prisutni = this.prisutni();
+    const o = prisutni.size ? L.botPotez(soba, { rnd, prisutni, odsutanMs: 0 }) : null;
+    if (!o || !o.dogadjaj) return this.ctx.storage.setAlarm(soba.brisi);
+    await this.spremi(soba, L.pauza(o.dogadjaj));
+    this.javi(soba, o.dogadjaj);
+  }
 }

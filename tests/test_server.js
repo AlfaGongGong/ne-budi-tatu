@@ -59,3 +59,22 @@ assert.strictEqual(L.reakcija(soba, { figura: 4, rt: 4000 }, { r: 2 }, 5000), nu
 assert.strictEqual(L.reakcija(soba, { figura: 4 }, { r: 8 }, 5000).r, 8);
 assert.strictEqual(L.reakcija(soba, { figura: 4 }, { r: 9 }, 5000), null);
 console.log('Test soba: OK');
+
+{
+  const s = u(null, { ploca }, 'h4', 'b4').soba, c = { rnd, prisutni: new Set([0, 4]), odsutanMs: 0 };
+  assert(L.potez(s, 4, { t: 'botovi', n: 5 }, c).dogadjaj);
+  assert.strictEqual(s.igraci.length, 6);
+  assert.strictEqual(u(s, { figura: 0, ime: 'Gost' }, null, 'g').ja, 0);
+  assert.strictEqual(s.igraci.length, 6);
+  assert(L.potez(s, 4, { t: 'botovi', n: 2 }, c).dogadjaj);
+  assert.strictEqual(s.igraci.length, 4);
+  assert(L.potez(s, 4, { t: 'kreni' }, c).dogadjaj);
+  let n = 0;
+  while (s.P.faza !== 'kraj') {
+    assert(++n < 100000, 'igra s botovima ne zavrsava');
+    const f = s.P.faza;
+    const o = L.botNaRedu(s) ? L.botPotez(s, c) : L.potez(s, s.P.na, { t: f === 'mir' ? 'zavrti' : f === 'vuci' ? 'pomakni' : 'pritisni' }, c);
+    assert(o && o.dogadjaj, f);
+  }
+  console.log('Test botovi: OK');
+}
