@@ -611,7 +611,7 @@
 
   poredaj(); dugmad();
 
-  const sat = new T.Clock(); let t = 0, faza = 0;
+  const sat = new T.Clock(); let t = 0, faza = 0, crtano = 0;
   function okvir() {
     const d = Math.min(sat.getDelta(), 0.05); t += d;
     for (let i = red.length - 1; i >= 0; i--) {
@@ -699,7 +699,11 @@
       igre[i] = Math.min(1, igre[i] + d / 1.6); soba.predmeti[i].anim(igre[i]);
       if (igre[i] >= 1) delete igre[i];
     });
-    crtac.render(scena, kam); requestAnimationFrame(okvir);
+    /* NBT-STEDI: u mirovanju 30 slika u sekundi, inace punom brzinom */
+    const kamera = leti && (cilj.distanceToSquared(leti.v) > 0.01 || Math.abs(dalj - leti.d) > 0.05);
+    const miruje = (stanje === 'mir' || stanje === 'zadatak') && !kamera && !vuca && !prsti.size && !let_;
+    if (!miruje || t - crtano >= 0.03) { crtano = t; crtac.render(scena, kam); }
+    requestAnimationFrame(okvir);
   }
   okvir();
   N.proba = { pobjeda, polja: soba.polja, buke: soba.buke, probudi, predmet: i => { igre[i] = 0.001; }, kamera: (x, z, d) => { leti = null; cilj.set(x, 0, z); dalj = d; namjesti(); } };
