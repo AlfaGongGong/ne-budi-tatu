@@ -113,7 +113,20 @@
   const gledajIgraca = i => { vrati(); const p = soba.figure[i].position; poleti(p.x, p.z, blizu()); };
   const gledajTatu = d => { vrati(); poleti(TG.x, TG.z - 3, d); };
 
+  /* NBT-TRAKA: redoslijed igraca, tko je na redu i koliko mu fali do cilja */
+  const trakaIgraca = sloj('igraci');
+  const crtajIgrace = () => {
+    trakaIgraca.textContent = '';
+    if (!P) return;
+    P.igraci.forEach(i => {
+      const x = document.createElement('span');
+      x.textContent = IMENA[i] + ' 🏁' + (PL.polja - 1 - P.polje[i]);
+      x.style.borderColor = BOJA[i]; if (i === na) x.className = 'na';
+      trakaIgraca.appendChild(x);
+    });
+  };
   const dugmad = () => {
+    crtajIgrace();
     const h = el('hodaj'), b = el('budilnik');
     h.textContent = !mreza && !bot(na) ? '🎡 Zavrti: ' + IMENA[na] : mojPotez() ? '🎡 Ti si na redu: zavrti' : '⌛ Na redu: ' + IMENA[na]; h.style.background = BOJA[na]; h.disabled = stanje !== 'mir' || !mojPotez();
     b.disabled = stanje !== 'zadatak' || !mojPotez(); b.textContent = zadatak ? '⏰ Pritisni (još ' + zadatak + ')' : '⏰ Budilnik';
@@ -386,7 +399,7 @@
   let igraci = [0, 1, 2], karte = Array.from({ length: 7 }, () => []), vuca = null, meta = 0, promasaji = 0;
   const css = n => '#' + n.toString(16).padStart(6, '0');
   const stil = document.createElement('style');
-  stil.textContent = '.pz{position:fixed;inset:0;z-index:99;background:#141233dd;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#fff;font:22px sans-serif;text-align:center}.pz div{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.pz button{font-size:32px;padding:10px 14px;border-radius:14px;border:3px solid #fff4d6;background:#4a4f96;color:#fff}#spil{position:fixed;left:10px;top:70px;font-size:28px;z-index:20}#boja{position:fixed;right:14px;top:78px;width:64px;height:64px;align-items:center;justify-content:center;font-size:34px;border-radius:50%;border:5px solid #fff;z-index:20;display:none}';
+  /* stil je u css/style.css */
   document.head.appendChild(stil);
   const prozor = (naslov, gumbi) => {
     const p = document.createElement('div'); p.className = 'pz'; p.innerHTML = '<b>' + naslov + '</b><div></div>';
@@ -427,26 +440,7 @@
   };
   const SOBE_K = [['Dječja soba', '#2f9bff'], ['Boravak', '#3fb865'], ['Kuhinja', '#ff8a2b'], ['Tatina soba', '#a45ee5']];
   const stil2 = document.createElement('style');
-  stil2.textContent = `
-  #ploca{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#1d1a4af2;border-top:4px solid #ffd23f;border-radius:22px 22px 0 0;padding:8px 8px calc(12px + env(safe-area-inset-bottom,0px));color:#fff4d6;text-align:center}
-  #ploca .glava{display:flex;align-items:center;gap:8px;justify-content:space-between;font-weight:bold;font-size:17px}
-  #ploca .glava button{font-size:14px;padding:6px 10px}
-  #ploca .tijelo{max-height:46vh;overflow-y:auto}
-  #ploca.skupljeno .tijelo{display:none}
-  #ploca .red{display:flex;gap:12px;overflow-x:auto;padding:10px 4px 14px}
-  #ploca .red>:first-child{margin-left:auto}
-  #ploca .red>:last-child{margin-right:auto}
-  .kk{flex:0 0 auto;width:132px;height:192px;padding:6px;border:3px solid #2a1530;border-radius:18px;box-shadow:0 6px 0 #2a1530,0 0 0 2px #fff4d6 inset;background:var(--b);display:flex;flex-direction:column;align-items:center;gap:6px;color:#2a1530;font-weight:bold}
-  .kk .soba{font-size:12px;color:#fff;text-shadow:0 1px 2px #2a1530;white-space:nowrap}
-  .kk .lice{flex:1;align-self:stretch;position:relative;border-radius:12px;background:#fff4d6;display:flex;align-items:center;justify-content:center;overflow:hidden}
-  .kk .lice:before{content:'';position:absolute;inset:-50%;background:repeating-conic-gradient(var(--b) 0 12deg,transparent 12deg 30deg);opacity:.2}
-  .kk .slika{position:relative;font-size:60px;width:92px;height:92px;line-height:92px;border-radius:50%;background:#fff;border:4px solid var(--b)}
-  .kk .kut{position:absolute;font-size:15px}
-  .kk .ime{font:18px 'Luckiest Guy','Baloo 2',cursive;background:#fff4d6;border:2px solid #2a1530;border-radius:10px;padding:3px 0;align-self:stretch}
-  .kk.mala{width:86px;height:128px;padding:4px;border-radius:12px;gap:3px}
-  .kk.mala .soba,.kk.mala .kut{display:none}
-  .kk.mala .slika{font-size:36px;width:58px;height:58px;line-height:58px}
-  .kk.mala .ime{font-size:12px}`;
+  /* stil je u css/style.css */
   document.head.appendChild(stil2);
   const kartica = (k, mala) => {
     const [ime, s] = KARTICE[k] || [k, 0], b = document.createElement('button');
