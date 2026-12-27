@@ -120,7 +120,7 @@
     b.classList.toggle('kuca', stanje === 'zadatak');
   };
   const dalje = () => { if (!mreza) R.sljedeci(P); na = P.na; };
-  const krajPoteza = () => { dalje(); poredaj(); spremi(); stanje = 'mir'; dugmad(); if (mojPotez()) zaprati(); gledajIgraca(na); if (mreza && mojPotez()) poruka('Ti si na redu!', 1800); };
+  const krajPoteza = () => { dalje(); poredaj(); spremi(); stanje = 'mir'; dugmad(); if (mojPotez()) zaprati(); gledajIgraca(na); if (mreza && mojPotez()) { poruka('Ti si na redu!', 1800); if (navigator.vibrate) navigator.vibrate(200); } };
 
   /* perje i sareni komadi koji izlete iz kreveta */
   const komadi = [];
@@ -292,7 +292,7 @@
     poredaj(); spremi(); if (mojPotez()) zaprati(); gledajIgraca(na);
     if (P.faza === 'vuci') {
       meta = P.meta; promasaji = 0; stanje = 'vuci'; zaBoju(P.k);
-      poruka(mojPotez() ? 'Odvuci figuru na to polje' : IMENA[na] + ' pomiče figuru', 2200); dugmad();
+      poruka(mojPotez() ? 'Dodirni osvijetljeno polje' : IMENA[na] + ' pomiče figuru', 2200); dugmad();
     } else if (P.faza === 'zadatak') {
       stanje = 'zadatak'; zadatak = P.zadatak; ukupno = P.ukupno; Z.napni(0.2); tamaCilj = 0.35; gledajTatu(34);
       poruka(mojPotez() ? 'Psst! Pritisni budilnik ' + zadatak + '×' : IMENA[na] + ' pritišće budilnik', 2200); dugmad();
@@ -323,7 +323,7 @@
       return;
     }
     cekaju.shift();
-    if (!P || v === 'kreni' || v === 'preskok') { uskladi(s); if (v === 'kreni') spil.onclick(); }
+    if (!P || v === 'kreni' || v === 'preskok') { uskladi(s); if (v === 'kreni') spil.onclick(); if (mojPotez() && navigator.vibrate) navigator.vibrate(200); }
     else if (stanje !== 'salje') karte = s.karte;
   };
   const natpisi = {};
@@ -546,7 +546,7 @@
       p.remove(); zaBoju(o.k);
       meta = o.meta; promasaji = 0; stanje = 'vuci'; if (mojPotez()) zaprati(); gledajIgraca(na);
       if (o.zvijezda) poruka('⭐ ZVIJEZDA! ' + (mojPotez() ? 'Odvuci figuru naprijed' : IMENA[na] + ' skače naprijed'), 2600, true);
-      else poruka(mojPotez() ? 'Odvuci figuru na to polje' : IMENA[na] + ' pomiče figuru', 2200);
+      else poruka(mojPotez() ? 'Dodirni osvijetljeno polje' : IMENA[na] + ' pomiče figuru', 2200);
       dugmad();
     }, 3600);
   }
@@ -574,8 +574,21 @@
     const m = new T.Mesh(new T.RingGeometry(1.5, 2.1, 32), new T.MeshBasicMaterial({ color: 0xffffff }));
     m.rotation.x = -Math.PI / 2; m.position.set(p.x, 0.6, p.z); scena.add(m); setTimeout(() => scena.remove(m), 1200);
   };
+  /* NBT-SJAJ: ciljno polje pulsira, a dovoljno ga je dodirnuti */
+  const sjaj = new T.Mesh(new T.RingGeometry(1.5, 2.1, 32), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, depthWrite: false }));
+  sjaj.rotation.x = -Math.PI / 2; sjaj.visible = false; scena.add(sjaj);
+  let dodirPoc = null;
+  c.addEventListener('pointerdown', e => { dodirPoc = e.isPrimary ? { id: e.pointerId, x: e.clientX, y: e.clientY } : null; });
+  const dodirnuto = e => {
+    const d = dodirPoc; dodirPoc = null;
+    if (!d || d.id !== e.pointerId || e.type !== 'pointerup' || stanje !== 'vuci' || !mojPotez() || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 14) return false;
+    const p = soba.polja[meta], tocka = new T.Vector3();
+    tlo.constant = -p.y; zraka.setFromCamera({ x: e.clientX / innerWidth * 2 - 1, y: 1 - e.clientY / innerHeight * 2 }, kam);
+    return !!zraka.ray.intersectPlane(tlo, tocka) && Math.hypot(tocka.x - p.x, tocka.z - p.z) <= 2.6;
+  };
   const pusti = e => {
-    if (!vuca || vuca.id !== e.pointerId) return;
+    if (dodirnuto(e)) { const cilj_ = soba.polja[meta]; soba.figure[na].position.set(cilj_.x, cilj_.y, cilj_.z); }
+    else if (!vuca || vuca.id !== e.pointerId) return;
     vuca = null; const f = soba.figure[na], h = hod[na], p = soba.polja[meta];
     if (Math.hypot(f.position.x - p.x, f.position.z - p.z) > 2.6) {
       f.position.copy(mjesto(na, h.polje)); gledajIgraca(na);
@@ -638,6 +651,11 @@
       if (k.position.y < 0) k.visible = false;
     });
 
+    sjaj.visible = stanje === 'vuci' && mojPotez();
+    if (sjaj.visible) {
+      const p = soba.polja[meta];
+      sjaj.position.set(p.x, 0.62, p.z); sjaj.material.opacity = 0.55 + 0.4 * Math.sin(t * 6); sjaj.scale.setScalar(1 + 0.08 * Math.sin(t * 6));
+    }
     hod.forEach((h, i) => {
       const f = soba.figure[i];
       if (h.do_ > h.polje) {
