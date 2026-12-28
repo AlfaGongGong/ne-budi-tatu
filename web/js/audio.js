@@ -74,6 +74,25 @@
     if (ime === 'vaza') { [0, 0.18, 0.34, 0.47].forEach(d => ton(t + d, 1900 + d * 800, 0.12, 'sine', 0.25)); suskanje(t + 0.7, 0.35, 4000, 2500, 0.5, 1); [2600, 3300, 4100].forEach((h, i) => ton(t + 0.75 + i * 0.05, h, 0.3, 'triangle', 0.15)); }
   };
   /* napetost: otkucaji srca i mukli ton koji raste; muzika se stisa, ne ubrzava */
+  /* NBT-ZVUKLIKA: 0 prepad, 1 plac, 2 ljutnja, 3 zvizdanje, 4 nesvijest, 5 skrivanje, 6 slavlje, 7 uf, 8 zvijezda, 9 durenje */
+  let zadnjiLik = 0;
+  Z.reakcija = k => {
+    if (!Z.ukljucen) return;
+    const t = ac.currentTime + 0.02;
+    if (t - zadnjiLik < 0.3) return;
+    zadnjiLik = t;
+    const niz = (n, razmak, traj, vrsta, jac) => n.forEach((x, i) => ton(t + i * razmak, f(x), traj, vrsta, jac));
+    if (k === 0) { ton(t, 350, 0.3, 'sine', 0.5, null, 1400); ton(t + 0.35, 1400, 0.5, 'triangle', 0.3, null, 600); }
+    if (k === 1) for (let i = 0; i < 4; i++) ton(t + i * 0.55, 760 - i * 40, 0.45, 'sawtooth', 0.2, null, 380);
+    if (k === 2) for (let i = 0; i < 6; i++) ton(t + i * 0.22, 130 + (i % 2) * 35, 0.2, 'sawtooth', 0.4, null, 90);
+    if (k === 3) niz([79, 83, 81, 86, 84, 79], 0.28, 0.26, 'sine', 0.3);
+    if (k === 4) { ton(t, 900, 1.1, 'sine', 0.35, null, 150); niz([88, 91, 88, 91], 0.3, 0.2, 'triangle', 0.2); }
+    if (k === 5) for (let i = 0; i < 10; i++) ton(t + i * 0.11, 1200 + (i % 2) * 180, 0.08, 'square', 0.1);
+    if (k === 6) niz([72, 76, 79, 84, 79, 84], 0.17, 0.3, 'square', 0.18);
+    if (k === 7) { suskanje(t, 0.7, 1600, 400, 0.35, 1.5); ton(t + 0.75, f(84), 0.4, 'triangle', 0.3); }
+    if (k === 8) niz([84, 88, 91, 96], 0.09, 0.3, 'sine', 0.25);
+    if (k === 9) { ton(t, 300, 0.25, 'triangle', 0.35, null, 180); ton(t + 0.3, 220, 0.3, 'triangle', 0.3, null, 140); }
+  };
   let srce, dron, razina = 0;
   const muzika = (v, za) => { muz.gain.cancelScheduledValues(ac.currentTime); muz.gain.setTargetAtTime(v, ac.currentTime, za || 0.3); };
   function otkucaj() {

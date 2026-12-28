@@ -59,10 +59,10 @@ const cekaSe = soba => {
 const potez = (soba, ja, m, ctx) => {
   const ne = { greska: 'To sada nije moguće' };
   if (m.t === 'botovi') {
-    if (soba.P || ja !== domacin(soba, ctx.prisutni) || !Number.isInteger(m.n) || m.n < 0 || m.n > 5) return ne;
+    if (soba.P || ja !== domacin(soba, ctx.prisutni) || !Number.isInteger(m.n) || m.n < 0 || m.n > 3) return ne;
     soba.igraci = soba.igraci.filter(i => !i.bot);
-    [0, 1, 2, 4, 5, 6].filter(f => !soba.igraci.some(i => i.figura === f)).slice(0, m.n)
-      .forEach(f => soba.igraci.push({ figura: f, ime: '🤖 ' + (TROJE[f] || ['Crveni', 'Plavi', 'Zeleni'][f]), bot: true }));
+    [0, 1, 2].filter(f => !soba.igraci.some(i => i.figura === f)).slice(0, m.n)
+      .forEach(f => soba.igraci.push({ figura: f, ime: '🤖 ' + ['Crveni', 'Plavi', 'Zeleni'][f], bot: true }));
     return { dogadjaj: { vrsta: 'botovi' } };
   }
   if (m.t === 'kreni' || m.t === 'opet') {

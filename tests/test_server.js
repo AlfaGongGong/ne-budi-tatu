@@ -62,10 +62,12 @@ console.log('Test soba: OK');
 
 {
   const s = u(null, { ploca }, 'h4', 'b4').soba, c = { rnd, prisutni: new Set([0, 4]), odsutanMs: 0 };
-  assert(L.potez(s, 4, { t: 'botovi', n: 5 }, c).dogadjaj);
-  assert.strictEqual(s.igraci.length, 6);
+  assert(L.potez(s, 4, { t: 'botovi', n: 4 }, c).greska);
+  assert(L.potez(s, 4, { t: 'botovi', n: 3 }, c).dogadjaj);
+  assert.strictEqual(s.igraci.length, 4);
+  assert(s.igraci.every(i => !i.bot || i.figura < 3));
   assert.strictEqual(u(s, { figura: 0, ime: 'Gost' }, null, 'g').ja, 0);
-  assert.strictEqual(s.igraci.length, 6);
+  assert.strictEqual(s.igraci.length, 4);
   assert(L.potez(s, 4, { t: 'botovi', n: 2 }, c).dogadjaj);
   assert.strictEqual(s.igraci.length, 4);
   assert(L.potez(s, 4, { t: 'kreni' }, c).dogadjaj);

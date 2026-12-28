@@ -118,6 +118,7 @@
     if (k === 8) dodaj(2, 0.55, slovo('\u2605', '#ffd23f'));
     if (k === 9) dodaj(2, 0.6, krug('#ff9d8a'));
     a.izraz = izraz([0, 1, 2, 3, 4, 5, 5, 5, 0, 2][k]); a.boja = k === 2 ? 0xff9a8a : 0xffffff; f.rotation.y = 0;
+    if (N.zvuk && N.zvuk.reakcija) N.zvuk.reakcija(k);
     const od = performance.now();
     const korak = () => {
       const t = (performance.now() - od) / 1000;

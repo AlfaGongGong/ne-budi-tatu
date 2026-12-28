@@ -68,7 +68,7 @@
     S.igraci.forEach(i => djeca.push(novo('span', (i.prisutan ? '✅ ' : '💤 ') + i.ime + (i.figura === S.ja ? ' (ti)' : ''))));
     if (kljuc()) { const b = gumb('📨 Pozovi', () => pozovi(b)); djeca.push(b); }
     if (S.domacin === S.ja) {
-      const ima = S.igraci.filter(i => i.bot).length, najvise = 6 - (S.igraci.length - ima);
+      const ima = S.igraci.filter(i => i.bot).length, najvise = 3 - S.igraci.filter(i => !i.bot && i.figura < 3).length;
       djeca.push(gumb('🤖 Botovi: ' + ima, () => salji({ t: 'botovi', n: (ima + 1) % (najvise + 1) })));
     }
     if (S.domacin === S.ja && S.igraci.length > 1) djeca.push(gumb('▶ Kreni', () => salji({ t: 'kreni' })));
