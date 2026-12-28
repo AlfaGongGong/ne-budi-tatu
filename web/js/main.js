@@ -92,7 +92,7 @@
     if (m > 3) p.z += (r - 0.5) * 2.9;
     return p;
   };
-  const poredaj = () => soba.figure.forEach((f, i) => { if (f.visible) f.position.copy(mjesto(i, hod[i].polje)); });
+  const poredaj = () => soba.figure.forEach((f, i) => { if (f.visible) { f.position.copy(mjesto(i, hod[i].polje)); f.rotation.y = 0; } });
 
   const sloj = id => { const d = document.createElement('div'); d.id = id; document.body.appendChild(d); return d; };
   const tama = sloj('tama'), bljesak = sloj('bljesak');
@@ -172,6 +172,11 @@
     e = 0; trzaj = 1; tamaCilj = 0; tamaSad = 0; bljesni('#fff'); Z.prasak(); eksplozija();
     Object.keys(soba.predmeti).forEach(i => { igre[i] = 0.001; });
     poruka('TATA SE PROBUDIO!!!', 4800, true); gledajTatu(24);
+    const krivac = na;
+    kasnije(1.8, () => {
+      const f = soba.figure[krivac]; vrati(); poleti(f.position.x, f.position.z, kam.aspect < 1 ? 26 : 22);
+      N.reakcija(f, (krivac * 5 + hod[krivac].polje) % 6);
+    });
     if (navigator.vibrate) navigator.vibrate([400, 80, 200, 80, 600]);
     kasnije(5.5, povratak);
   }

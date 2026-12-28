@@ -67,11 +67,90 @@
     const a = g.userData.anime;
     a.m.onBeforeRender = (r, s, k, geo, mat) => {
       const t = performance.now() / 1000 + n * 3.1;
-      const x = a.lica[t % 23 < 1.3 ? 2 : t % 3.7 < 0.15 ? 1 : 0];
+      const x = a.izraz || a.lica[t % 23 < 1.3 ? 2 : t % 3.7 < 0.15 ? 1 : 0];
       if (mat.map !== x) mat.map = mat.emissiveMap = x;
-      a.gl.rotation.z = Math.sin(t * 1.7) * 0.05;
+      mat.color.setHex(a.boja || 0xffffff);
+      if (!a.izraz) a.gl.rotation.z = Math.sin(t * 1.7) * 0.05;
     };
   }
+
+  /* NBT-REAKCIJE: krivac se prepadne, rasplace, naljuti, pravi nevin, onesvijesti ili sakrije */
+  const izraz = k => platno(256, 256, c => {
+    c.lineCap = 'round'; c.strokeStyle = '#2a1530';
+    const el = (x, y, a, b, boja) => { c.fillStyle = boja; c.beginPath(); c.ellipse(x, y, a, b, 0, 0, PI * 2); c.fill(); };
+    const put = (t, w, boja) => { c.strokeStyle = boja || '#2a1530'; c.lineWidth = w; c.beginPath(); t.forEach((p, i) => c[i ? 'lineTo' : 'moveTo'](p[0], p[1])); c.stroke(); };
+    [-1, 1].forEach(d => {
+      const x = 128 + d * 46, y = 100;
+      if (k === 0) { el(x, y, 34, 40, '#2a1530'); el(x, y, 28, 34, '#fff'); el(x, y, 7, 8, '#1c0f21'); put([[x - 22, 44], [x + 22, 44]], 8); }
+      if (k === 1) { put([[x + d * 24, y - 18], [x - d * 14, y], [x + d * 24, y + 16]], 10); put([[x, 122], [x + d * 6, 210]], 20, '#4db3ff'); put([[x - d * 24, 50], [x + d * 24, 66]], 8); }
+      if (k === 2) { el(x, y + 6, 25, 24, '#fff'); el(x - d * 6, y + 10, 12, 14, '#1c0f21'); put([[x + d * 32, 46], [x - d * 28, 86]], 15); }
+      if (k === 3) { el(x, y, 28, 34, '#2a1530'); el(x, y, 24, 30, '#fff'); el(x + 8, y - 15, 12, 14, '#1c0f21'); put([[x - 20, 48], [x + 20, 48]], 7); }
+      if (k === 4) { const t = []; for (let i = 0; i < 60; i++) { const a = i / 6, r = i * 0.52; t.push([x + Math.cos(a) * r, y + Math.sin(a) * r]); } put(t, 7); }
+      if (k === 5) put([[x - 24, y + 8], [x, y - 14], [x + 24, y + 8]], 10);
+    });
+    if (k === 0) el(128, 176, 24, 34, '#6b1f33');
+    if (k === 1) put([[98, 186], [113, 172], [128, 186], [143, 172], [158, 186]], 9);
+    if (k === 2) put([[100, 188], [128, 166], [156, 188]], 11);
+    if (k === 3) el(146, 176, 10, 11, '#6b1f33');
+    if (k === 4) put([[104, 176], [116, 168], [128, 180], [140, 168], [152, 176]], 8);
+    if (k === 5) put([[112, 178], [144, 178]], 8);
+  });
+  const znak = (g, v, crtaj) => {
+    const s = new T.Sprite(new T.SpriteMaterial({ map: platno(128, 128, crtaj), transparent: true, depthTest: false }));
+    s.scale.set(v, v, 1); s.renderOrder = 11; g.add(s); return s;
+  };
+  const krug = boja => c => { c.fillStyle = boja; c.strokeStyle = '#2a1530'; c.lineWidth = 7; c.beginPath(); c.arc(64, 64, 52, 0, PI * 2); c.fill(); c.stroke(); };
+  const slovo = (t, boja) => c => { c.font = 'bold 108px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 12; c.strokeStyle = '#2a1530'; c.strokeText(t, 64, 68); c.fillStyle = boja; c.fillText(t, 64, 68); };
+  N.reakcija = (f, k) => {
+    const g = f.children[0], a = g && g.userData.anime;
+    if (!a || a.izraz) return;
+    const tj = g.children[0], gl = a.gl, y0 = gl.position.y, fx = [];
+    const dodaj = (n, v, crtaj) => { for (let i = 0; i < n; i++) fx.push(znak(g, v, crtaj)); };
+    if (k === 0) dodaj(1, 1.3, c => { krug('rgba(235,245,255,.92)')(c); c.fillStyle = '#2a1530'; [44, 84].forEach(x => { c.beginPath(); c.arc(x, 52, 9, 0, 7); c.fill(); }); c.beginPath(); c.arc(64, 86, 13, 0, 7); c.fill(); });
+    if (k === 1) dodaj(10, 0.42, krug('#4db3ff'));
+    if (k === 2) { dodaj(1, 1.1, slovo('\u{1F4A2}', '#e8102a')); dodaj(6, 0.7, krug('rgba(255,255,255,.9)')); }
+    if (k === 3) dodaj(3, 0.9, slovo('\u266B', '#ffd23f'));
+    if (k === 4) dodaj(4, 0.7, slovo('\u2605', '#ffd23f'));
+    if (k === 5) dodaj(1, 1, c => { c.fillStyle = '#fff4e6'; c.strokeStyle = '#2a1530'; c.lineWidth = 6; c.beginPath(); [[6, 34], [64, 46], [122, 34], [112, 70], [122, 106], [64, 96], [6, 106], [16, 70]].forEach((p, i) => c[i ? 'lineTo' : 'moveTo'](p[0], p[1])); c.closePath(); c.fill(); c.stroke(); });
+    a.izraz = izraz(k); a.boja = k === 2 ? 0xff9a8a : 0xffffff; f.rotation.y = 0;
+    const od = performance.now();
+    const korak = () => {
+      const t = (performance.now() - od) / 1000;
+      if (t > 3.4) {
+        fx.forEach(s => g.remove(s)); tj.position.y = 0; gl.position.y = y0; gl.rotation.set(0, 0, 0); gl.scale.setScalar(1.4); g.rotation.z = 0;
+        a.izraz = null; a.boja = 0; return;
+      }
+      if (k === 0) {
+        const h = Math.abs(Math.sin(t * 6)) * Math.max(0, 1.2 - t * 0.5);
+        tj.position.y = h; gl.position.y = y0 + h; gl.scale.setScalar(1.55);
+        fx[0].position.set(Math.sin(t * 5) * 0.4, 2 + t * 0.9, 1.1); fx[0].material.opacity = Math.min(1, 3.4 - t);
+      }
+      if (k === 1) {
+        gl.rotation.set(0, 0, Math.sin(t * 14) * 0.08);
+        fx.forEach((s, i) => { const u = (t * 1.6 + i / fx.length) % 1, d = i % 2 ? 1 : -1; s.position.set(d * (0.4 + u * 1.5), 2.5 + u * 1.5 - u * u * 2.8, 1); });
+      }
+      if (k === 2) {
+        const h = Math.abs(Math.sin(t * 13)) * 0.18; tj.position.y = h; gl.position.y = y0 + h; gl.rotation.set(0, 0, Math.sin(t * 30) * 0.07);
+        fx[0].position.set(0.75, 3.35, 1); const v = 1 + Math.abs(Math.sin(t * 9)) * 0.4; fx[0].scale.set(v, v, 1);
+        fx.slice(1).forEach((s, i) => { const u = (t * 1.3 + i / 6) % 1, d = i % 2 ? 1 : -1; s.position.set(d * (0.95 + u), 2.4 + u * 1.4, 0.4); s.material.opacity = 1 - u; });
+      }
+      if (k === 3) {
+        gl.rotation.set(-0.28, Math.sin(t * 3) * 0.35, Math.sin(t * 2) * 0.1);
+        fx.forEach((s, i) => { const u = (t * 0.7 + i / 3) % 1; s.position.set(0.8 + u * 1.2 + Math.sin(u * 8) * 0.2, 2.2 + u * 2, 1); s.material.opacity = 1 - u; });
+      }
+      if (k === 4) {
+        g.rotation.z = t < 2.9 ? -Math.min(1, t * 1.8) * 1.15 : -(3.4 - t) * 2.3;
+        fx.forEach((s, i) => { const u = t * 5 + i * PI / 2; s.position.set(Math.cos(u) * 1.15, 3.55 + Math.sin(u) * 0.22, Math.sin(u) * 0.8); });
+      }
+      if (k === 5) {
+        const s = Math.min(1, t * 3, (3.4 - t) * 3), dr = Math.sin(t * 40) * 0.05;
+        tj.position.y = -0.2 * s; gl.position.y = y0 - 0.75 * s;
+        fx[0].scale.set(2.8 * s + 0.01, 2.8 * s + 0.01, 1); fx[0].position.set(dr, 1.05, 1.3);
+      }
+      requestAnimationFrame(korak);
+    };
+    korak();
+  };
 
   /* zajednicko tijelo: postolje, noge, cipele, trup, ruke, glava s licem */
   function tijelo(o) {
