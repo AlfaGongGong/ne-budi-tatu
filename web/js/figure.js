@@ -35,7 +35,7 @@
   });
   function chibi(g, n) {
     const tj = new T.Group(), gl = new T.Group();
-    tj.scale.y = 0.82; gl.position.y = 1.95 * 0.82; gl.scale.setScalar(1.28);
+    tj.scale.y = 0.82; gl.position.y = 1.95 * 0.82; gl.scale.setScalar(1.4);
     g.children.slice().forEach(c => {
       if (c.userData.glava || c.position.y >= 1.97) { c.position.y -= 1.95; gl.add(c); } else tj.add(c);
     });
@@ -54,6 +54,13 @@
     const m = new T.Mesh(new T.SphereGeometry(0.607, 24, 18, PI / 2 - 1.05, 2.1, PI * 0.28, PI * 0.54),
       N.mat(0xffffff, { map: lica[0], transparent: true, depthWrite: false }));
     m.position.y = 0.6; gl.add(m);
+    /* NBT-VIDLJIVO: figure i lica svijetle da se vide u mraku */
+    g.traverse(o => {
+      const q = o.material;
+      if (!q || !q.emissive || (q.emissive.getHex() && q.emissiveIntensity >= 0.2)) return;
+      q.emissive.copy(q.color); q.emissiveIntensity = o === m ? 0.35 : 0.24;
+      if (q.map) q.emissiveMap = q.map;
+    });
     g.userData.anime = { m, gl, lica };
   }
   function ozivi(g, n) {
@@ -61,7 +68,7 @@
     a.m.onBeforeRender = (r, s, k, geo, mat) => {
       const t = performance.now() / 1000 + n * 3.1;
       const x = a.lica[t % 23 < 1.3 ? 2 : t % 3.7 < 0.15 ? 1 : 0];
-      if (mat.map !== x) mat.map = x;
+      if (mat.map !== x) mat.map = mat.emissiveMap = x;
       a.gl.rotation.z = Math.sin(t * 1.7) * 0.05;
     };
   }
@@ -190,7 +197,7 @@
   function slikaj(figure) {
     try {
       const r = new T.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true }); r.setSize(160, 200);
-      const k = new T.PerspectiveCamera(30, 0.8, 0.1, 50); k.position.set(1.6, 3.2, 8.2); k.lookAt(0, 1.9, 0);
+      const k = new T.PerspectiveCamera(30, 0.8, 0.1, 50); k.position.set(1.6, 3.4, 8.8); k.lookAt(0, 2.1, 0);
       const out = figure.map(f => {
         const s = new T.Scene(); s.add(new T.HemisphereLight(0xffffff, 0x55406a, 1));
         const l = new T.DirectionalLight(0xffffff, 0.6); l.position.set(3, 5, 6); s.add(l); s.add(f);
@@ -212,11 +219,11 @@
     modeli.forEach(chibi);
     N.slike = slikaj(modeli);
     modeli.forEach(ozivi);
-    const mjere = [1, 1, 1, 1, 1.4, 1.3, 1.5], imena = { 4: ['Dani', '#6f8040'], 5: ['Ira', '#ff4fbd'], 6: ['Jasa', '#8d93a6'] };
+    const mjere = [1.15, 1.15, 1.15, 1.15, 1.3, 1.25, 1.35], imena = { 4: ['Dani', '#6f8040'], 5: ['Ira', '#ff4fbd'], 6: ['Jasa', '#8d93a6'] };
     soba.figure.length = 0;
     modeli.forEach((m, i) => {
-      if (imena[i]) { const s = natpis(...imena[i]); s.position.y = 4.25; s.scale.set(2.3, 0.87, 1); m.add(s); }
-      const f = new T.Group(), mj = visina * 1.15 / 3.4 * mjere[i];
+      if (imena[i]) { const s = natpis(...imena[i]); s.position.y = 4.6; s.scale.set(2.3, 0.87, 1); m.add(s); }
+      const f = new T.Group(), mj = visina * 1.65 / 3.4 * mjere[i];
       m.scale.setScalar(mj); m.position.y = dno; f.add(m);
       f.position.copy((stare[i] || prva).position); f.visible = i < 3;
       roditelj.add(f); soba.figure.push(f);

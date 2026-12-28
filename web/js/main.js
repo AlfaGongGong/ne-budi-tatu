@@ -88,8 +88,8 @@
     if (n === 0) { p.x += N.START[i][0]; p.z += N.START[i][1]; return p; }
     const tu = soba.figure.map((f, j) => j).filter(j => j === i || (soba.figure[j].visible && hod[j].polje === n));
     const k = tu.indexOf(i), m = tu.length, st = m <= 3 ? m : Math.ceil(m / 2), r = Math.floor(k / st);
-    p.x += (k % st - (Math.min(st, m - r * st) - 1) / 2) * 2.1;
-    if (m > 3) p.z += (r - 0.5) * 2.5;
+    p.x += (k % st - (Math.min(st, m - r * st) - 1) / 2) * 2.5;
+    if (m > 3) p.z += (r - 0.5) * 2.9;
     return p;
   };
   const poredaj = () => soba.figure.forEach((f, i) => { if (f.visible) f.position.copy(mjesto(i, hod[i].polje)); });
@@ -107,10 +107,17 @@
 
   /* kamera: igrac na redu ili tata */
   const TG = tata.glava.getWorldPosition(new T.Vector3());
-  const blizu = () => kam.aspect < 1 ? 58 : 44;
+  const blizu = () => kam.aspect < 1 ? 42 : 34;
   /* NBT-POGLED: svaki novi dogadjaj vraca pogled, osim dok je prst na ekranu */
   const vrati = () => { if (!prsti.size) zaprati(); };
   const gledajIgraca = i => { vrati(); const p = soba.figure[i].position; poleti(p.x, p.z, blizu()); };
+  /* u kadru su i figura i ciljno polje */
+  const gledajPotez = () => {
+    vrati();
+    const p = soba.figure[na].position, q = soba.polja[meta];
+    const d = Math.max(blizu(), (Math.abs(p.x - q.x) + 4) / (0.65 * kam.aspect), (Math.abs(p.z - q.z) * 0.81 + 8) / 0.65);
+    poleti((p.x + q.x) / 2, (p.z + q.z) / 2, Math.min(90, d));
+  };
   const gledajTatu = d => { vrati(); poleti(TG.x, TG.z - 3, d); };
 
   /* NBT-TRAKA: redoslijed igraca, tko je na redu i koliko mu fali do cilja */
@@ -348,7 +355,7 @@
     natpisi[i] = ime;
     const f = soba.figure[i], m = f.children[0];
     m.children.filter(x => x.userData.natpis).forEach(x => m.remove(x));
-    const z = N.natpis(ime, BOJA[i]); z.position.y = 4.15; z.userData.natpis = true;
+    const z = N.natpis(ime, BOJA[i]); z.position.y = 4.6; z.userData.natpis = true;
     z.material.userData = { p: z.material.transparent, o: 1, d: z.material.depthWrite }; m.add(z);
     f.updateWorldMatrix(true, true);
     f.userData.vrh = (new T.Box3().setFromObject(f).max.y - f.position.y) / (f.scale.x / f.userData.mjera.x);
@@ -497,7 +504,7 @@
         f.traverse(o => { if (o.material) o.castShadow = !blijeda && o.userData.sjena; });
       });
     }
-    if (i >= 0) soba.figure[i].scale.copy(soba.figure[i].userData.mjera).multiplyScalar(1.7 + Math.sin(t * 6) * 0.08);
+    if (i >= 0) soba.figure[i].scale.copy(soba.figure[i].userData.mjera).multiplyScalar(1.35 + Math.sin(t * 6) * 0.08);
   };
 
   /* oznaka TI i svijetleci prsten za figuru na potezu */
@@ -516,7 +523,7 @@
     const vidi = !el('uvod') && !!(P || !mreza) && !['budjenje', 'povratak', 'kraj'].includes(stanje);
     const moja = mreza ? mreza.ja : na;
     tiZnak.visible = tiKrug.visible = vidi;
-    if (stanje !== 'vuci') soba.figure.forEach((f, j) => f.scale.copy(f.userData.mjera).multiplyScalar(!vidi ? 1 : j === moja ? 1.2 : j === na ? 1.1 : 1));
+    if (stanje !== 'vuci') soba.figure.forEach((f, j) => f.scale.copy(f.userData.mjera).multiplyScalar(!vidi ? 1 : j === moja ? 1.15 : j === na ? 1.05 : 1));
     if (!vidi) return;
     const f = soba.figure[moja], vel = f.scale.x / f.userData.mjera.x;
     tiZnak.position.set(f.position.x, f.position.y + f.userData.vrh * vel + 0.8 + Math.abs(Math.sin(t * 5)) * 0.5, f.position.z);
@@ -545,7 +552,7 @@
     setTimeout(() => {
       if (moja !== verzija) return;
       p.remove(); zaBoju(o.k);
-      meta = o.meta; promasaji = 0; stanje = 'vuci'; if (mojPotez()) zaprati(); gledajIgraca(na);
+      meta = o.meta; promasaji = 0; stanje = 'vuci'; if (mojPotez()) zaprati(); gledajPotez();
       if (o.zvijezda) poruka('⭐ ZVIJEZDA! ' + (mojPotez() ? 'Odvuci figuru naprijed' : IMENA[na] + ' skače naprijed'), 2600, true);
       else poruka(mojPotez() ? 'Dodirni osvijetljeno polje' : IMENA[na] + ' pomiče figuru', 2200);
       dugmad();
