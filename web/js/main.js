@@ -436,6 +436,7 @@
     p.appendChild(botovi_);
     const kreni = document.createElement('button'); kreni.textContent = '▶ Igraj'; p.appendChild(kreni);
     const kako = document.createElement('button'); kako.textContent = '❓ Kako se igra'; kako.style.cssText = 'font-size:18px;background:#fff4d6;color:#2a1530'; kako.onclick = () => N.pravila(); const par = document.createElement('div'); par.style.alignItems = 'center'; const pisana = document.createElement('button'); pisana.textContent = '📜 Pravila'; pisana.style.cssText = kako.style.cssText; pisana.onclick = () => N.tekstPravila(); par.append(kreni, kako, pisana); p.appendChild(par);
+    if (N.net && N.net.mogu()) { const zovi = document.createElement('button'); zovi.textContent = '📨 Pozovi preko interneta'; zovi.style.cssText = 'font-size:22px'; zovi.onclick = () => N.net.pozovi(zovi); p.appendChild(zovi); }
     kreni.onclick = () => {
       if (!odabrani.length) return;
       const botovi = [0, 1, 2].filter(i => !odabrani.includes(i)).slice(0, brojBotova);

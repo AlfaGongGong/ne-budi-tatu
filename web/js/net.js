@@ -52,6 +52,7 @@
       return prikazi(novo('b', m.poruka), gumb('Pokušaj ponovno', spoji), gumb('📱 Igraj na ovom uređaju', () => { zatvori(); if (N.dodaci) N.dodaci.lokalno(); N.veza.lokalno(); }));
     }
     const S = m.soba;
+    stanjeSobe = S;
     N.veza.domacin(S.domacin === S.ja); N.veza.imena(S.igraci);
     if (!S.P) cekaonica(S); else { zatvori(); N.veza.primi(S.P, m.dogadjaj); }
     preskakanje(S);
@@ -110,7 +111,21 @@
     prikazi(novo('b', 'Otvaram sobu…')); spoji();
   };
 
+  /* NBT-POZOVI: poziv i naknadno, s bilo kojeg mjesta */
+  let stanjeSobe = null;
+  const pozoviNaknadno = b => {
+    const uSobi = !stop && usao && ws && ws.readyState === 1 && stanjeSobe;
+    if (uSobi && !stanjeSobe.P) return pozovi(b);
+    if (uSobi && !confirm('Novi igrači mogu ući samo prije početka. Otvoriti novu sobu?')) return;
+    const w = ws; ws = null; if (w) w.close();
+    stanjeSobe = null;
+    document.querySelectorAll('.pz').forEach(x => x.remove());
+    nova();
+  };
+
   N.net = {
+    mogu: () => !!kljuc(),
+    pozovi: pozoviNaknadno,
     ponudi() {
       if (kod && /^[a-z0-9]{8,16}$/.test(kod)) {
         if (kljuc() || mem.get('nbt-soba-' + kod)) { prikazi(novo('b', 'Spajam…')); spoji(); } else obrazac();
