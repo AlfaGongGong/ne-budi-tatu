@@ -160,6 +160,7 @@
   function olaksanje() {
     stanje = 'predah'; tamaCilj = 0; okret = 2.4; Z.olaksanje(); bljesni('rgba(95,217,122,.45)');
     poruka('Uffff... tata spava! 😮‍💨', 2400, true); dugmad(); kasnije(2.6, krajPoteza);
+    kasnije(0.6, () => { const f = soba.figure[na]; vrati(); poleti(f.position.x, f.position.z, blizu()); N.reakcija(f, 7, 1.9); });
   }
   function povratak() {
     e = -1; stanje = 'povratak'; N.zakljucano = false; Z.smiri();
@@ -247,7 +248,7 @@
     red.style.cssText = 'position:relative;width:min(340px,92vw);height:300px';
     [od, komu].forEach((i, s) => {
       const d = document.createElement('div'); d.style.cssText = 'position:absolute;bottom:0;width:100px;font:bold 18px sans-serif;color:' + BOJA[i] + ';' + (s ? 'right:0' : 'left:0');
-      if (N.slike && N.slike[i]) { const im = new Image(); im.src = N.slike[i]; im.style.cssText = 'width:100px;height:125px;display:block'; d.appendChild(im); }
+      if (N.slike && N.slike[i]) { const im = new Image(); im.src = ((s ? N.slikeSretne : N.slikeTuzne) || [])[i] || N.slike[i]; im.style.cssText = 'width:100px;height:125px;display:block'; d.appendChild(im); }
       d.appendChild(document.createTextNode(IMENA[i])); red.appendChild(d);
     });
     const k = kartica(stvar, true); k.style.cssText += ';position:absolute;top:0;left:0'; red.appendChild(k);
@@ -269,6 +270,7 @@
   function pobjeda(i) {
     stanje = 'kraj'; obrisi(); zatvori(); if (N.dodaci && !bot(i)) N.dodaci.pobjeda(i, !mreza); Z.olaksanje(); bljesni('rgba(255,210,63,.6)'); gledajIgraca(i);
     poruka(IMENA[i] + ' pobjeđuje! 🎉', 2200, true);
+    soba.figure.forEach((f, j) => { if (f.visible) N.reakcija(f, j === i ? 6 : j % 2 ? 7 : 9, 2.4); });
     kasnije(2.4, () => {
       const w = document.createElement('div'); w.id = 'slavlje';
       w.style.cssText = 'position:fixed;inset:0;z-index:100;overflow:hidden;background:#141233cc;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center';
@@ -276,7 +278,7 @@
       n.textContent = IMENA[i] + ' pobjeđuje!';
       n.style.cssText = "font:40px 'Luckiest Guy','Baloo 2',cursive;color:#ffd23f;text-shadow:0 4px 0 #2a1530";
       const slika = document.createElement(N.slike && N.slike[i] ? 'img' : 'div');
-      if (slika.tagName === 'IMG') slika.src = N.slike[i]; else slika.textContent = '🏆';
+      if (slika.tagName === 'IMG') slika.src = (N.slikeSretne || [])[i] || N.slike[i]; else slika.textContent = '🏆';
       slika.style.cssText = 'width:200px;height:250px;font-size:120px';
       const b = document.createElement('button'); b.textContent = '🔁 Igraj opet'; b.style.cssText = 'font-size:26px;position:relative;z-index:2';
       b.onclick = () => { w.remove(); novaIgra(); };
@@ -558,6 +560,7 @@
       if (moja !== verzija) return;
       p.remove(); zaBoju(o.k);
       meta = o.meta; promasaji = 0; stanje = 'vuci'; if (mojPotez()) zaprati(); gledajPotez();
+      if (o.zvijezda) N.reakcija(soba.figure[na], 8, 2);
       if (o.zvijezda) poruka('⭐ ZVIJEZDA! ' + (mojPotez() ? 'Odvuci figuru naprijed' : IMENA[na] + ' skače naprijed'), 2600, true);
       else poruka(mojPotez() ? 'Dodirni osvijetljeno polje' : IMENA[na] + ' pomiče figuru', 2200);
       dugmad();
@@ -678,6 +681,7 @@
         f.rotation.y = Math.atan2(z.x - a.x, z.z - a.z);
         if (h.t >= 1) {
           h.t = 0; h.polje++; Z.korak(); poleti(z.x, z.z, blizu());
+          if (h.polje < h.do_) soba.figure.forEach((g, j) => { if (j !== i && g.visible && hod[j].polje === h.polje) N.reakcija(g, 9, 1.6); });
           if (h.polje === h.do_) stigao(i, h);
         }
       }

@@ -97,11 +97,11 @@
   });
   const znak = (g, v, crtaj) => {
     const s = new T.Sprite(new T.SpriteMaterial({ map: platno(128, 128, crtaj), transparent: true, depthTest: false }));
-    s.scale.set(v, v, 1); s.renderOrder = 11; g.add(s); return s;
+    s.scale.set(v, v, 1); s.renderOrder = 11; s.material.userData = { p: true, o: 1, d: false }; g.add(s); return s;
   };
   const krug = boja => c => { c.fillStyle = boja; c.strokeStyle = '#2a1530'; c.lineWidth = 7; c.beginPath(); c.arc(64, 64, 52, 0, PI * 2); c.fill(); c.stroke(); };
   const slovo = (t, boja) => c => { c.font = 'bold 108px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 12; c.strokeStyle = '#2a1530'; c.strokeText(t, 64, 68); c.fillStyle = boja; c.fillText(t, 64, 68); };
-  N.reakcija = (f, k) => {
+  N.reakcija = (f, k, traje = 3.4) => {
     const g = f.children[0], a = g && g.userData.anime;
     if (!a || a.izraz) return;
     const tj = g.children[0], gl = a.gl, y0 = gl.position.y, fx = [];
@@ -112,13 +112,18 @@
     if (k === 3) dodaj(3, 0.9, slovo('\u266B', '#ffd23f'));
     if (k === 4) dodaj(4, 0.7, slovo('\u2605', '#ffd23f'));
     if (k === 5) dodaj(1, 1, c => { c.fillStyle = '#fff4e6'; c.strokeStyle = '#2a1530'; c.lineWidth = 6; c.beginPath(); [[6, 34], [64, 46], [122, 34], [112, 70], [122, 106], [64, 96], [6, 106], [16, 70]].forEach((p, i) => c[i ? 'lineTo' : 'moveTo'](p[0], p[1])); c.closePath(); c.fill(); c.stroke(); });
-    a.izraz = izraz(k); a.boja = k === 2 ? 0xff9a8a : 0xffffff; f.rotation.y = 0;
+    /* NBT-SITNE: 6 ples, 7 olaksanje, 8 zvijezda, 9 napuhani obrazi */
+    if (k === 6) dodaj(5, 0.7, slovo('\u2605', '#ffd23f'));
+    if (k === 7) { dodaj(1, 0.55, krug('#4db3ff')); dodaj(1, 1.3, slovo('\u270C', '#ffd23f')); }
+    if (k === 8) dodaj(2, 0.55, slovo('\u2605', '#ffd23f'));
+    if (k === 9) dodaj(2, 0.6, krug('#ff9d8a'));
+    a.izraz = izraz([0, 1, 2, 3, 4, 5, 5, 5, 0, 2][k]); a.boja = k === 2 ? 0xff9a8a : 0xffffff; f.rotation.y = 0;
     const od = performance.now();
     const korak = () => {
       const t = (performance.now() - od) / 1000;
-      if (t > 3.4) {
+      if (t > traje) {
         fx.forEach(s => g.remove(s)); tj.position.y = 0; gl.position.y = y0; gl.rotation.set(0, 0, 0); gl.scale.setScalar(1.4); g.rotation.z = 0;
-        a.izraz = null; a.boja = 0; return;
+        a.izraz = null; a.boja = 0; if (k === 6) f.rotation.y = 0; return;
       }
       if (k === 0) {
         const h = Math.abs(Math.sin(t * 6)) * Math.max(0, 1.2 - t * 0.5);
@@ -146,6 +151,22 @@
         const s = Math.min(1, t * 3, (3.4 - t) * 3), dr = Math.sin(t * 40) * 0.05;
         tj.position.y = -0.2 * s; gl.position.y = y0 - 0.75 * s;
         fx[0].scale.set(2.8 * s + 0.01, 2.8 * s + 0.01, 1); fx[0].position.set(dr, 1.05, 1.3);
+      }
+      if (k === 6) {
+        const h = Math.abs(Math.sin(t * 7)) * 0.7; tj.position.y = h; gl.position.y = y0 + h; f.rotation.y = t * 6;
+        fx.forEach((s, i) => { const u = t * 4 + i * PI * 0.4; s.position.set(Math.cos(u) * 1.5, 2.5 + Math.sin(u * 2) * 0.6, Math.sin(u) * 1.2); });
+      }
+      if (k === 7) {
+        gl.rotation.set(0, 0, Math.sin(t * 5) * 0.12);
+        fx[0].position.set(0.9, 3.1 - t * 0.45, 1); fx[1].position.set(-1.25, 2 + Math.abs(Math.sin(t * 8)) * 0.25, 0.9);
+      }
+      if (k === 8) {
+        const v = 0.55 + Math.abs(Math.sin(t * 9)) * 0.3;
+        fx.forEach((s, i) => { s.position.set(i ? 0.32 : -0.32, 2.47, 1); s.scale.set(v, v, 1); });
+      }
+      if (k === 9) {
+        const v = 0.5 + Math.abs(Math.sin(t * 5)) * 0.3; gl.rotation.set(0, Math.sin(t * 9) * 0.15, 0);
+        fx.forEach((s, i) => { s.position.set(i ? 0.6 : -0.6, 2.15, 0.95); s.scale.set(v, v, 1); });
       }
       requestAnimationFrame(korak);
     };
@@ -297,6 +318,11 @@
     modeli.slice(4).forEach(jasnije);
     modeli.forEach(chibi);
     N.slike = slikaj(modeli);
+    const slikeLica = k => {
+      modeli.forEach(m => { const a = m.userData.anime; a.m.material.map = a.m.material.emissiveMap = k < 0 ? a.lica[0] : izraz(k); });
+      return k < 0 ? null : slikaj(modeli);
+    };
+    N.slikeTuzne = slikeLica(1); N.slikeSretne = slikeLica(5); slikeLica(-1);
     modeli.forEach(ozivi);
     const mjere = [1.15, 1.15, 1.15, 1.15, 1.3, 1.25, 1.35], imena = { 4: ['Dani', '#6f8040'], 5: ['Ira', '#ff4fbd'], 6: ['Jasa', '#8d93a6'] };
     soba.figure.length = 0;
