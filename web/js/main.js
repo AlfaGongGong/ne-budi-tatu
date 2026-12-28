@@ -632,7 +632,7 @@
     tata.glava.rotation.y = Math.sin(Math.min(1, okret / 2.4) * Math.PI) * 0.8 + Math.sin(t * 17) * 0.16 * b;
     tata.glava.rotation.z = Math.sin(t * 26) * 0.14 * b + Math.sin(t * 15) * nemir * 0.12;
     tata.glava.scale.setScalar(1 + b * (0.35 + Math.sin(t * 20) * 0.05));
-    const oci = b > 0.2 || vire > 0; tata.otv.visible = oci; tata.zatv.visible = !oci;
+    tata.anime(b, vire, dah);
     tata.usta.scale.set(1 + b * 1.1, b > 0.2 ? 0.7 + b * 1.3 + Math.sin(t * 24) * 0.25 : 0.3 + dah * 0.55, 0.5);
     tata.zz.forEach((z, i) => {
       const u = (t / 4 + i / tata.zz.length) % 1;

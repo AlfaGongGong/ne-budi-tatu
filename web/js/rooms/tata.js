@@ -377,7 +377,11 @@
     const zatv = new T.Group(), otv = new T.Group(); lice.add(zatv, otv); otv.visible = false;
     [-0.6, 0.6].forEach(x => {
       D(zatv, N.cijev([[x - 0.3, 0.45, 1.36], [x, 0.27, 1.46], [x + 0.3, 0.45, 1.36]], 0.075), 0x2a1530, 0, 0, 0, { obrub: 0 });
-      D(otv, S(0.38), 0xffffff, x * 0.95, 0.48, 1.28); D(otv, S(0.14), 0x2a1530, x * 0.85, 0.46, 1.65, { obrub: 0 });
+      const oko = new T.Group(); otv.add(oko);
+      D(oko, S(0.5), 0xffffff, x * 1.05, 0.5, 1.2, { s: [0.95, 1.15, 0.6] });
+      D(oko, S(0.27), 0x7a3b1d, x * 0.98, 0.47, 1.5, { s: [1, 1.2, 0.4], obrub: 0 });
+      D(oko, S(0.15), 0x1c0f21, x * 0.98, 0.46, 1.59, { s: [1, 1.2, 0.4], obrub: 0 });
+      D(oko, S(0.085), 0xffffff, x * 0.98 - 0.09, 0.6, 1.65, { obrub: 0 });
       D(zatv, N.cijev([[x - 0.35, 0.82, 1.22], [x, 0.9, 1.3], [x + 0.35, 0.82, 1.22]], 0.11), KOSA, 0, 0, 0, { obrub: 0 });
       D(otv, N.cijev([[x * 0.35, 0.92, 1.3], [x * 1.6, 1.2, 1.05]], 0.13), KOSA, 0, 0, 0, { obrub: 0 });
     });
@@ -392,7 +396,43 @@
     const tu = N.platno(128, 128, c => { c.font = 'bold 120px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 14; c.strokeStyle = '#2a1530'; c.strokeText('!', 64, 68); c.fillStyle = '#ffd23f'; c.fillText('!', 64, 68); });
     for (let i = 0; i < 4; i++) { const s = new T.Sprite(new T.SpriteMaterial({ map: tz, transparent: true, depthWrite: false })); k.add(s); zz.push(s); }
     const usk = new T.Sprite(new T.SpriteMaterial({ map: tu, transparent: true, depthTest: false })); usk.position.set(0, 9, -2); usk.scale.set(3.4, 3.4, 1); usk.visible = false; k.add(usk);
-    return { gornji, trbuh, glava, zatv, otv, usta, zz, usk };
+    /* NBT-ANIME: kosa, balon iz nosa, aura i zilica */
+    [[-1.3, 0.7, 0.1, 0.8], [1.3, 0.7, 0.1, -0.8], [-1.45, 0, -0.5, 1.5], [1.45, 0, -0.5, -1.5]].forEach(([x, y, z, r]) => D(glava, N.tokar([[0.42, 0], [0.22, 0.5], [0.01, 1.05]]), KOSA, x, y, z, { r: [0, 0, r] }));
+    const sprajt = (crtaj, x, y, z, v, kamo) => {
+      const s = new T.Sprite(new T.SpriteMaterial({ map: N.platno(256, 256, crtaj), transparent: true, depthWrite: false }));
+      s.position.set(x, y, z); s.scale.set(v, v, 1); kamo.add(s); return s;
+    };
+    const balon = sprajt(c => {
+      c.fillStyle = 'rgba(170,225,255,.7)'; c.strokeStyle = '#2a1530'; c.lineWidth = 8;
+      c.beginPath(); c.arc(128, 128, 112, 0, 7); c.fill(); c.stroke();
+      c.fillStyle = '#fff'; c.beginPath(); c.arc(88, 84, 24, 0, 7); c.fill();
+    }, 0.65, -0.55, 2.3, 1, lice);
+    const aura = sprajt(c => {
+      const g = c.createRadialGradient(128, 128, 50, 128, 128, 128);
+      g.addColorStop(0, 'rgba(255,30,20,.95)'); g.addColorStop(1, 'rgba(255,30,20,0)');
+      c.fillStyle = g; c.fillRect(0, 0, 256, 256);
+    }, 0, 0, 0, 7, glava);
+    const zila = sprajt(c => {
+      c.strokeStyle = '#e8102a'; c.lineWidth = 30; c.lineCap = 'round';
+      [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([x, y]) => { c.beginPath(); c.moveTo(128 + x * 100, 128 + y * 34); c.quadraticCurveTo(128 + x * 32, 128 + y * 32, 128 + x * 34, 128 + y * 100); c.stroke(); });
+    }, 1.5, 1.4, 0.8, 1.2, glava);
+    aura.visible = zila.visible = false;
+    let spavao = true, puk = 0;
+    const anime = (b, vire, dah) => {
+      const budan = b > 0.2, jedno = !budan && vire > 0, t = performance.now();
+      otv.visible = budan || jedno; zatv.visible = !budan;
+      zatv.children[2].visible = !jedno;
+      [0, 1, 3].forEach(i => { otv.children[i].visible = !jedno; });
+      if (budan && spavao) puk = t;
+      spavao = !budan;
+      const prasak = budan && t - puk < 250;
+      balon.visible = prasak || (!budan && !jedno);
+      const v = prasak ? 1.2 + (t - puk) / 120 : 0.45 + dah * 0.7;
+      balon.scale.set(v, v, 1); balon.material.opacity = prasak ? 1 - (t - puk) / 250 : 1;
+      aura.visible = zila.visible = budan;
+      if (budan) { const a = 7 + Math.sin(t / 60) * 0.6; aura.scale.set(a, a, 1); }
+    };
+    return { gornji, trbuh, glava, zatv, otv, usta, zz, usk, anime };
   }
 
   function figurica(boja) {

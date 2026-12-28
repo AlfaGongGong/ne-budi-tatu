@@ -1,7 +1,7 @@
 /* Figurice: 4 obicne (djeca u pidzami) i 3 osobne (Dani, Ira, Jasa). Lice gleda prema +z. */
 (function (N) {
   const T = THREE, PI = Math.PI;
-  const mat = (boja, o) => new T.MeshStandardMaterial(Object.assign({ color: boja, roughness: 0.75 }, o || {}));
+  const mat = (boja, o) => { const p = Object.assign({}, o); delete p.metalness; delete p.roughness; return N.mat(boja, p); };
   const stavi = (g, geo, boja, x, y, z, o) => {
     const m = new T.Mesh(geo, typeof boja === 'object' ? boja : mat(boja, o));
     m.position.set(x, y, z); m.castShadow = true; g.add(m); return m;
@@ -12,6 +12,59 @@
   const prsten = (g, r, c, b, x, y, z, o, luk) => stavi(g, new T.TorusGeometry(r, c, 8, 28, luk || PI * 2), b, x, y, z, o);
   const platno = (w, h, crtaj) => { const c = document.createElement('canvas'); c.width = w; c.height = h; crtaj(c.getContext('2d')); return new T.CanvasTexture(c); };
   const KOZA = 0xffd3ae, TAMNA = 0x22182b, METAL = { metalness: 0.8, roughness: 0.3 };
+
+  /* NBT-ANIME: chibi omjeri, obrub, nacrtano lice, treptanje */
+  const obrubMat = new T.MeshBasicMaterial({ color: 0x1c0f21, side: T.BackSide });
+  const lice = (iris, stanje, zena) => platno(256, 256, c => {
+    const el = (x, y, a, b, boja) => { c.fillStyle = boja; c.beginPath(); c.ellipse(x, y, a, b, 0, 0, PI * 2); c.fill(); };
+    const crta = (x1, y1, cx, cy, x2, y2, w) => { c.strokeStyle = '#2a1530'; c.lineCap = 'round'; c.lineWidth = w; c.beginPath(); c.moveTo(x1, y1); c.quadraticCurveTo(cx, cy, x2, y2); c.stroke(); };
+    [-1, 1].forEach(d => {
+      const x = 128 + d * 46, y = 100;
+      crta(x - 20, 52, x, 42, x + 20, 52, 7);
+      if (stanje) crta(x - 25, y, x, y + 22, x + 25, y, 9);
+      else {
+        el(x, y, 27, 34, '#ffffff'); el(x, y + 3, 21, 29, iris); el(x, y + 5, 11, 17, '#1c0f21');
+        el(x - 8, y - 9, 9, 10, '#ffffff'); el(x + 9, y + 17, 4, 4, '#ffffff');
+        crta(x - 29, y - 17, x, y - 52, x + 29, y - 17, 10);
+      }
+      if (zena) crta(x + d * 25, y - 18, x + d * 33, y - 22, x + d * 39, y - 32, 6);
+      el(128 + d * 82, 142, 18, 10, 'rgba(255,100,125,.45)');
+    });
+    if (stanje === 2) { el(128, 176, 19, 25, '#6b1f33'); el(128, 188, 11, 9, '#ff7a8a'); }
+    else crta(110, 166, 128, 186, 146, 166, 7);
+  });
+  function chibi(g, n) {
+    const tj = new T.Group(), gl = new T.Group();
+    tj.scale.y = 0.82; gl.position.y = 1.95 * 0.82; gl.scale.setScalar(1.28);
+    g.children.slice().forEach(c => {
+      if (c.userData.glava || c.position.y >= 1.97) { c.position.y -= 1.95; gl.add(c); } else tj.add(c);
+    });
+    g.add(tj, gl);
+    const dijelovi = [];
+    g.traverse(o => { if (o.isMesh) dijelovi.push(o); });
+    dijelovi.forEach(m => {
+      m.geometry.computeBoundingSphere();
+      if (m.geometry.boundingSphere.radius < 0.2) return;
+      const geo = m.geometry.clone(), p = geo.attributes.position, v = geo.attributes.normal;
+      for (let i = 0; i < p.count; i++) p.setXYZ(i, p.getX(i) + v.getX(i) * 0.035, p.getY(i) + v.getY(i) * 0.035, p.getZ(i) + v.getZ(i) * 0.035);
+      m.add(new T.Mesh(geo, obrubMat));
+    });
+    const iris = ['#8a4b1f', '#2f6fd0', '#2f9a55', '#b0701c', '#3d7a4a', '#7a3fc0', '#4a6b8a'][n];
+    const lica = [0, 1, 2].map(s => lice(iris, s, n === 5));
+    const m = new T.Mesh(new T.SphereGeometry(0.607, 24, 18, PI / 2 - 1.05, 2.1, PI * 0.28, PI * 0.54),
+      N.mat(0xffffff, { map: lica[0], transparent: true, depthWrite: false }));
+    m.position.y = 0.6; gl.add(m);
+    g.userData.anime = { m, gl, lica };
+  }
+  function ozivi(g, n) {
+    const a = g.userData.anime;
+    a.m.onBeforeRender = (r, s, k, geo, mat) => {
+      const t = performance.now() / 1000 + n * 3.1;
+      const x = a.lica[t % 23 < 1.3 ? 2 : t % 3.7 < 0.15 ? 1 : 0];
+      if (mat.map !== x) mat.map = x;
+      a.gl.rotation.z = Math.sin(t * 1.7) * 0.05;
+    };
+  }
 
   /* zajednicko tijelo: postolje, noge, cipele, trup, ruke, glava s licem */
   function tijelo(o) {
@@ -30,13 +83,8 @@
     kugla(g, o.sirina * 0.8, o.gornji, 0, 1.83, 0).scale.y = 0.45;
     kugla(g, 0.6, KOZA, 0, 2.55, 0);
     [-1, 1].forEach(d => {
-      kugla(g, 0.1, TAMNA, d * 0.21, 2.6, 0.54);
-      kugla(g, 0.032, 0xffffff, d * 0.21 + 0.035, 2.64, 0.63);
-      kugla(g, 0.09, 0xff8f8f, d * 0.36, 2.42, 0.46).scale.z = 0.35;
       kugla(g, 0.12, KOZA, d * 0.59, 2.52, 0);
     });
-    kugla(g, 0.07, 0xf5b794, 0, 2.47, 0.6);
-    prsten(g, 0.14, 0.028, 0x8c2f3f, 0, 2.36, 0.56, null, PI).rotation.z = PI;
     return g;
   }
   const kosa = (g, boja, sirina) => {
@@ -87,7 +135,7 @@
     const lanac = prsten(g, 0.34, 0.045, 0xffd23f, 0, 1.73, 0.4, METAL); lanac.scale.y = 1.15; lanac.rotation.x = -0.25;
     valjak(g, 0.14, 0.14, 0.07, 0xffd23f, 0, 1.3, 0.55, METAL).rotation.x = PI / 2;
     kosa(g, 0x4a2a1a);
-    [-1, 1].forEach(d => { [0, 1, 2, 3, 4].forEach(i => kugla(g, 0.15 - i * 0.012, 0x4a2a1a, d * (0.62 + i * 0.035), 2.4 - i * 0.2, 0.02)); kugla(g, 0.1, 0x4db3ff, d * 0.79, 1.42, 0.02); prsten(g, 0.11, 0.028, 0xffd23f, d * 0.66, 2.3, 0.14, METAL); });
+    [-1, 1].forEach(d => { [0, 1, 2, 3, 4].forEach(i => kugla(g, 0.15 - i * 0.012, 0x4a2a1a, d * (0.62 + i * 0.035), 2.4 - i * 0.2, 0.02).userData.glava = 1); kugla(g, 0.1, 0x4db3ff, d * 0.79, 1.42, 0.02).userData.glava = 1; prsten(g, 0.11, 0.028, 0xffd23f, d * 0.66, 2.3, 0.14, METAL); });
     stavi(g, new T.SphereGeometry(0.68, 24, 16, 0, PI * 2, 0, PI * 0.42), 0x6d4bd1, 0, 2.68, -0.04).rotation.x = -0.12;
     kocka(g, 0.6, 0.07, 0.46, 0xffd23f, 0.34, 2.99, 0.5).rotation.set(0.05, 0.6, -0.08);
     valjak(g, 0.06, 0.05, 0.42, 0x33333d, 0.72, 1.22, 0.36).rotation.x = 0.5;
@@ -104,11 +152,11 @@
       kocka(g, 0.2, 0.6, 0.08, koza, d * 0.22, 1.6, 0.52).rotation.z = -d * 0.35;
       kocka(g, 0.03, 0.55, 0.04, 0xcfd4de, d * 0.19, 1.28, 0.55, METAL);
       [0, 1, 2].forEach(i => kugla(g, 0.05, 0xdfe3ea, d * (0.34 + i * 0.11), 1.93 - i * 0.06, 0.22, METAL));
-      kocka(g, 0.3, 0.19, 0.08, 0x101015, d * 0.21, 2.62, 0.62, METAL);
+      kocka(g, 0.3, 0.19, 0.08, 0x101015, d * 0.21, 2.92, 0.62, METAL);
     });
-    kocka(g, 0.16, 0.04, 0.05, 0x101015, 0, 2.66, 0.64);
+    kocka(g, 0.16, 0.04, 0.05, 0x101015, 0, 2.96, 0.64);
     kocka(g, 1.0, 0.1, 0.72, 0x151318, 0, 1.02, 0.02); kocka(g, 0.22, 0.16, 0.06, 0xcfd4de, 0, 1.02, 0.41, METAL);
-    kugla(g, 0.4, 0x3a2a22, 0, 2.17, 0.27).scale.set(1.15, 0.7, 0.8);
+    kugla(g, 0.4, 0x3a2a22, 0, 2.08, 0.25).scale.set(1.15, 0.7, 0.8);
     [-1, 1].forEach(d => kugla(g, 0.14, 0x3a2a22, d * 0.13, 2.38, 0.57).scale.set(1.2, 0.5, 0.7));
     stavi(g, new T.SphereGeometry(0.64, 24, 16, 0, PI * 2, 0, PI * 0.4), 0xb3222e, 0, 2.62, -0.02).rotation.x = -0.18;
     [-1, 1].forEach(d => kocka(g, 0.14, 0.42, 0.06, 0xb3222e, d * 0.12, 2.5, -0.68).rotation.z = d * 0.45);
@@ -130,14 +178,10 @@
 
   /* posebne figure: obrve, sjaj u ocima, obrub postolja sa zvjezdicama, malo vlastitog svjetla */
   function jasnije(g, n) {
-    [-1, 1].forEach(d => {
-      kocka(g, 0.22, 0.055, 0.05, 0x3a2416, d * 0.21, 2.77, 0.56).rotation.z = -d * 0.12;
-      kugla(g, 0.018, 0xffffff, d * 0.21 - 0.03, 2.57, 0.638);
-    });
     prsten(g, 0.93, 0.07, 0xffd23f, 0, 0.06, 0, METAL).rotation.x = PI / 2;
     for (let i = 0; i < 8; i++) kugla(g, 0.07, 0xfff4d6, Math.cos(i * PI / 4) * 0.93, 0.13, Math.sin(i * PI / 4) * 0.93);
     if (n === 0) { [-1, 1].forEach(d => kocka(g, 0.07, 0.5, 0.05, 0xfff4d6, d * 0.13, 1.45, 0.48)); kugla(g, 0.09, 0xffd23f, 0.3, 1.62, 0.45); kugla(g, 0.07, 0x4db3ff, 0.34, 1.42, 0.47); }
-    if (n === 1) { [-1, 1].forEach(d => { [0, 1, 2].forEach(i => kocka(g, 0.02, 0.1, 0.02, TAMNA, d * (0.24 + i * 0.05), 2.7 - i * 0.012, 0.58).rotation.z = -d * (0.3 + i * 0.25)); prsten(g, 0.09, 0.03, 0xdfe3ea, d * 0.69, 1.05, 0, METAL).rotation.x = PI / 2; }); }
+    if (n === 1) { [-1, 1].forEach(d => { prsten(g, 0.09, 0.03, 0xdfe3ea, d * 0.69, 1.05, 0, METAL).rotation.x = PI / 2; }); }
     if (n === 2) { prsten(g, 0.08, 0.025, 0xffd23f, 0.65, 2.4, 0.05, METAL); kugla(g, 0.1, 0xd62f3c, -0.34, 1.62, 0.5).scale.z = 0.3; kugla(g, 0.09, 0xffd23f, 0.34, 1.5, 0.52).scale.z = 0.3; }
     g.traverse(o => { const m = o.material; if (m && m.emissive) { m.emissive.copy(m.color); m.emissiveIntensity = 0.16; if (m.map) m.emissiveMap = m.map; } });
   }
@@ -146,7 +190,7 @@
   function slikaj(figure) {
     try {
       const r = new T.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true }); r.setSize(160, 200);
-      const k = new T.PerspectiveCamera(30, 0.8, 0.1, 50); k.position.set(1.6, 3, 7.4); k.lookAt(0, 1.75, 0);
+      const k = new T.PerspectiveCamera(30, 0.8, 0.1, 50); k.position.set(1.6, 3.2, 8.2); k.lookAt(0, 1.9, 0);
       const out = figure.map(f => {
         const s = new T.Scene(); s.add(new T.HemisphereLight(0xffffff, 0x55406a, 1));
         const l = new T.DirectionalLight(0xffffff, 0.6); l.position.set(3, 5, 6); s.add(l); s.add(f);
@@ -164,10 +208,12 @@
     const okvir = new T.Box3().setFromObject(prva), dno = okvir.min.y - prva.getWorldPosition(new T.Vector3()).y;
     const visina = Math.max(1.6, okvir.max.y - okvir.min.y);
     const modeli = [0xff4f6d, 0x2f9bff, 0x3fd16a, 0xffd23f].map(obicna).concat(dani(), ira(), jasa());
+    modeli.slice(4).forEach(jasnije);
+    modeli.forEach(chibi);
     N.slike = slikaj(modeli);
+    modeli.forEach(ozivi);
     const mjere = [1, 1, 1, 1, 1.4, 1.3, 1.5], imena = { 4: ['Dani', '#6f8040'], 5: ['Ira', '#ff4fbd'], 6: ['Jasa', '#8d93a6'] };
     soba.figure.length = 0;
-    modeli.slice(4).forEach(jasnije);
     modeli.forEach((m, i) => {
       if (imena[i]) { const s = natpis(...imena[i]); s.position.y = 4.25; s.scale.set(2.3, 0.87, 1); m.add(s); }
       const f = new T.Group(), mj = visina * 1.15 / 3.4 * mjere[i];
