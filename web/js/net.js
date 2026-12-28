@@ -44,7 +44,7 @@
 
   function primi(m) {
     if (m.t === 'usao') { usao = true; mem.set('nbt-soba-' + kod, m.tajna); N.veza.spoji(m.ja, salji); if (N.dodaci) N.dodaci.mreza(salji); return; }
-    if (m.t === 'reakcija') { if (N.dodaci) N.dodaci.reakcija(m.ime, m.r); return; }
+    if (m.t === 'reakcija') { if (m.r >= 9) N.veza.grimasa(m.tko, m.r - 9); else if (N.dodaci) N.dodaci.reakcija(m.ime, m.r); return; }
     if (m.t === 'greska') {
       if (usao) { N.veza.greska(); return N.veza.javi(m.poruka); }
       stop = true; ws.close();

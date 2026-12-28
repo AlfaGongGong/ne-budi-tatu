@@ -48,7 +48,7 @@
   const prsti = new Map(); let razmak = 0, smjer = 0;
   const c = el('platno');
   const par = () => { const [a, b] = [...prsti.values()]; return [Math.hypot(b.x - a.x, b.y - a.y), Math.atan2(b.y - a.y, b.x - a.x)]; };
-  c.addEventListener('pointerdown', e => { if (N.zakljucano || uhvati(e)) return; c.setPointerCapture(e.pointerId); prsti.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (prsti.size === 2) [razmak, smjer] = par(); });
+  c.addEventListener('pointerdown', e => { if (N.zakljucano || uhvati(e)) return; dodirni(e); c.setPointerCapture(e.pointerId); prsti.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (prsti.size === 2) [razmak, smjer] = par(); });
   c.addEventListener('pointermove', e => {
     if (vuca && vuca.id === e.pointerId) { vuca.x = e.clientX; vuca.y = e.clientY; return; }
     const p = prsti.get(e.pointerId); if (!p) return;
@@ -529,6 +529,11 @@
   const oznaciNa = t => {
     const vidi = !el('uvod') && !!(P || !mreza) && !['budjenje', 'povratak', 'kraj'].includes(stanje);
     const moja = mreza ? mreza.ja : na;
+    /* u guzvi natpis imaju samo moja figura i ona na redu */
+    soba.figure.forEach((f, j) => {
+      const z = f.children[0].children.find(x => x.userData.natpis);
+      if (z) z.visible = j === na || j === moja || !soba.figure.some((g, k) => k !== j && g.visible && g.position.distanceTo(f.position) < 3);
+    });
     tiZnak.visible = tiKrug.visible = vidi;
     if (stanje !== 'vuci') soba.figure.forEach((f, j) => f.scale.copy(f.userData.mjera).multiplyScalar(!vidi ? 1 : j === moja ? 1.15 : j === na ? 1.05 : 1));
     if (!vidi) return;
@@ -578,6 +583,21 @@
     const v = soba.figure[na].position.clone(); v.y += 0.8; v.project(kam);
     if (Math.hypot((v.x + 1) / 2 * innerWidth - e.clientX, (1 - v.y) / 2 * innerHeight - e.clientY) > 110) return false;
     leti = null; c.setPointerCapture(e.pointerId); vuca = { id: e.pointerId, x: e.clientX, y: e.clientY }; return true;
+  };
+  /* NBT-GRIMASA: dodir na svoju figuru */
+  const GRIMASE = [1, 2, 3, 6, 9];
+  let zadnjaGrimasa = 0;
+  const grimasa = (i, n) => { const f = soba.figure[i]; if (f && f.visible && GRIMASE[n] !== undefined) N.reakcija(f, GRIMASE[n], 2); };
+  N.veza.grimasa = grimasa;
+  const dodirni = e => {
+    if (!P || !['mir', 'zadatak', 'predah'].includes(stanje)) return;
+    const i = mreza ? mreza.ja : na, f = soba.figure[i];
+    if (!f || !f.visible) return;
+    const v = f.position.clone(); v.y += 1.8; v.project(kam);
+    if (Math.hypot((v.x + 1) / 2 * innerWidth - e.clientX, (1 - v.y) / 2 * innerHeight - e.clientY) > 70 || performance.now() - zadnjaGrimasa < 2100) return;
+    zadnjaGrimasa = performance.now();
+    const n = Math.floor(Math.random() * GRIMASE.length);
+    if (mreza) mreza.salji({ t: 'reakcija', r: 9 + n }); else grimasa(i, n);
   };
   const vuciTik = d => {
     if (!vuca) return;

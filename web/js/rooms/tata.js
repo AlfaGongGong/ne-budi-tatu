@@ -361,7 +361,17 @@
     D(trbuh, K(7.2, 0.55, 0.9, 0.27), 0xfff4e6, 0, 0.75, 0.35);
 
     const gornji = new T.Group(); tijelo.add(gornji);
-    D(gornji, K(4, 1.1, 2.6, 0.55), 0x6f8fe0, 0, 0.1, 0.5);
+    const pruge = N.mat(0xffffff, { map: N.platno(256, 256, c => {
+      c.fillStyle = '#6f8fe0'; c.fillRect(0, 0, 256, 256);
+      for (let x = 0; x < 256; x += 42) { c.fillStyle = '#dfe8ff'; c.fillRect(x, 0, 14, 256); c.fillStyle = '#3d57a8'; c.fillRect(x + 20, 0, 5, 256); }
+    }) });
+    D(gornji, K(4, 1.1, 2.6, 0.55), pruge, 0, 0.1, 0.5);
+    [-0.5, 0.3, 1.1].forEach(z => D(gornji, S(0.17), 0xffd23f, 0, 0.7, z, { s: [1, 0.5, 1] }));
+    [-1, 1].forEach(x => {
+      D(gornji, S(0.5), 0xfff4e6, x * 1.24, 1.37, 2.12, { s: [1, 1, 0.5] });
+      D(gornji, S(0.23), KOZA, x * 0.68, 1.62, 2.5);
+      [0.82, 1.12, 1.42].forEach(dx => D(gornji, S(0.2), KOZA, x * dx, 1.5, 2.8, { s: [1, 1, 1.3] }));
+    });
     [-1, 1].forEach(x => { D(gornji, N.cijev([[x * 2, 0.55, -0.1], [x * 2.55, 1.05, 1.1], [x * 1.25, 1.35, 2.2]], 0.42), 0x6f8fe0); D(gornji, S(0.55), KOZA, x * 1.1, 1.45, 2.3); });
 
     const glava = new T.Group(); glava.position.set(0, 1.3, -0.9); gornji.add(glava);

@@ -328,7 +328,7 @@
     const mjere = [1.15, 1.15, 1.15, 1.15, 1.3, 1.25, 1.35], imena = { 4: ['Dani', '#6f8040'], 5: ['Ira', '#ff4fbd'], 6: ['Jasa', '#8d93a6'] };
     soba.figure.length = 0;
     modeli.forEach((m, i) => {
-      if (imena[i]) { const s = natpis(...imena[i]); s.position.y = 4.6; s.scale.set(2.3, 0.87, 1); m.add(s); }
+      if (imena[i]) { const s = natpis(...imena[i]); s.userData.natpis = true; s.position.y = 4.6; s.scale.set(2.3, 0.87, 1); m.add(s); }
       const f = new T.Group(), mj = visina * 1.65 / 3.4 * mjere[i];
       m.scale.setScalar(mj); m.position.y = dno; f.add(m);
       f.position.copy((stare[i] || prva).position); f.visible = i < 3;

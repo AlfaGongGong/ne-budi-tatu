@@ -106,7 +106,7 @@
   const pisana = document.querySelector('button[title="Pravila igre"]');
   pisana.className = 'm-pravila'; pehar.className = 'm-vitrina';
   popis.prepend(vodic, pisana, po('prati'), po('karta'), po('glazba'), pehar, brzina, nova);
-  popis.appendChild(el('small', 'Verzija 28.12. 11:08', 'color:#fff4d6;text-align:center;flex-shrink:0'));
+  popis.appendChild(el('small', 'Verzija 28.12. 11:10', 'color:#fff4d6;text-align:center;flex-shrink:0'));
   meni.appendChild(popis);
   gumbMeni.onclick = () => meni.classList.add('da');
   meni.onclick = e => { if (e.target === meni || e.target.closest('button')) meni.classList.remove('da'); };
